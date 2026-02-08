@@ -1,0 +1,19 @@
+{
+  "name": "Aimbot",
+  "description": "Smooth aimbot with FOV circle and target prediction",
+  "author": "Bastion",
+  "version": "2.1",
+  "category": "Combat",
+  "tags": ["combat", "aim", "fps"],
+  "entrypoint": "script.lua",
+  "lastUpdate": "2025-12-01",
+  "enabledByDefault": false,
+  "settings": {
+    "smoothness": 0.5,
+    "fov": 120,
+    "showFovCircle": true,
+    "targetPart": "Head",
+    "teamCheck": true,
+    "toggleKey": "CapsLock"
+  }
+}

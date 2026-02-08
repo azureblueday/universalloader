@@ -1,0 +1,16 @@
+{
+  "name": "Speed Boost",
+  "description": "Adjustable walkspeed and jumppower modifier with keybind toggle",
+  "author": "Bastion",
+  "version": "1.0",
+  "category": "Movement",
+  "tags": ["movement", "speed", "utility"],
+  "entrypoint": "script.lua",
+  "lastUpdate": "2025-11-15",
+  "enabledByDefault": false,
+  "settings": {
+    "walkSpeed": 32,
+    "jumpPower": 80,
+    "toggleKey": "F3"
+  }
+}

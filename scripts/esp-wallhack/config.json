@@ -1,0 +1,20 @@
+{
+  "name": "ESP Wallhack",
+  "description": "Player ESP with boxes, tracers, health bars, and name tags",
+  "author": "Bastion",
+  "version": "1.4",
+  "category": "Visuals",
+  "tags": ["visual", "esp", "wallhack"],
+  "entrypoint": "script.lua",
+  "lastUpdate": "2025-11-20",
+  "enabledByDefault": false,
+  "settings": {
+    "showBoxes": true,
+    "showTracers": true,
+    "showHealthBars": true,
+    "showNames": true,
+    "teamCheck": true,
+    "maxDistance": 1000,
+    "toggleKey": "F2"
+  }
+}

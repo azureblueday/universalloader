@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Aimbot",
+    "folder": "aimbot",
+    "description": "Smooth aimbot with FOV circle and target prediction",
+    "tags": ["combat", "aim", "fps"],
+    "author": "Bastion",
+    "version": "2.1",
+    "category": "Combat",
+    "lastUpdate": "2025-12-01",
+    "entrypoint": "script.lua"
+  },
+  {
+    "name": "ESP Wallhack",
+    "folder": "esp-wallhack",
+    "description": "Player ESP with boxes, tracers, health bars, and name tags",
+    "tags": ["visual", "esp", "wallhack"],
+    "author": "Bastion",
+    "version": "1.4",
+    "category": "Visuals",
+    "lastUpdate": "2025-11-20",
+    "entrypoint": "script.lua"
+  },
+  {
+    "name": "Speed Boost",
+    "folder": "speed-boost",
+    "description": "Adjustable walkspeed and jumppower modifier with keybind toggle",
+    "tags": ["movement", "speed", "utility"],
+    "author": "Bastion",
+    "version": "1.0",
+    "category": "Movement",
+    "lastUpdate": "2025-11-15",
+    "entrypoint": "script.lua"
+  }
+]
