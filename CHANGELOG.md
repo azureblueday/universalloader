@@ -1,21 +1,23 @@
-# Bastion Loader Changelog
+# starscripts changelog
 
-## v1.0.0 — Initial Release
-- Script loader UI with dark Monaco-inspired theme
-- GitHub repo auto-indexing (index.json or API discovery)
-- Script cards with Load, Copy URL, View Config buttons
-- Live search filtering by name, description, and tags
-- Category filter bar with auto-discovery
-- Settings: auto-update toggle, local caching, theme accent
-- Toast notification system for feedback
-- Config panel overlay for per-script settings
-- Mobile scaling support with floating open button
-- Executor compatibility: syn, fluxus, http_request, request
-- File system caching when executor supports writefile/readfile
-- Smooth tween animations throughout
+## v1.0.0
+- initial release
+- full loading screen with progress bar
+- 4 theme presets: Midnight, Abyss, Void, Blood
+- live theme switching (recolors entire UI instantly)
+- tabs: Scripts, Changelog, Settings, Theme
+- credits section with @xm5l
+- mobile scaling + floating toggle button
+- search with debounce, category filters
+- script cards with Load, Copy, Config buttons
+- toast notifications
+- executor compatibility: syn, fluxus, http_request, request
+- file caching with writefile/readfile
+- auto-update + cache toggles
+- settings persistence across sessions
 
-## Planned
-- Favorites / pinned scripts
-- Script execution history
-- Custom theme editor
-- Multi-repo support
+## planned
+- favorites / pinned scripts
+- script execution history
+- custom theme editor
+- multi-repo support

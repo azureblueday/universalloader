@@ -1,33 +1,16 @@
---[[
-    ██████╗  █████╗ ███████╗████████╗██╗ ██████╗ ███╗   ██╗
-    ██╔══██╗██╔══██╗██╔════╝╚══██╔══╝██║██╔═══██╗████╗  ██║
-    ██████╔╝███████║███████╗   ██║   ██║██║   ██║██╔██╗ ██║
-    ██╔══██╗██╔══██║╚════██║   ██║   ██║██║   ██║██║╚██╗██║
-    ██████╔╝██║  ██║███████║   ██║   ██║╚██████╔╝██║ ╚████║
-    ╚═════╝ ╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
-
-    Bastion Script Loader v1.0.0
-    A modern, fast script loader for Roblox executors.
-    Pulls scripts from a GitHub repository automatically.
-
-    Usage:
-      1. Set REPO_OWNER, REPO_NAME, REPO_BRANCH below.
-      2. Structure your repo as described in README.md.
-      3. Execute this script in your executor.
-]]
+-- starscripts loader v1.0.0
 
 --------------------------------------------------------------------------------
--- SECTION 1: USER CONFIGURATION
+-- CONFIG
 --------------------------------------------------------------------------------
 
-local REPO_OWNER   = "azureblueday"             -- GitHub username or org
-local REPO_NAME    = "universalloader"          -- Repository name
-local REPO_BRANCH  = "main"                     -- Branch to pull from
-local SCRIPTS_PATH = "scripts"                  -- Folder containing script dirs
-local INDEX_FILE   = "index.json"               -- Optional index manifest
-local CHANGELOG_FILE = "CHANGELOG.md"           -- Changelog file path
+local REPO_OWNER     = "azureblueday"
+local REPO_NAME      = "universalloader"
+local REPO_BRANCH    = "main"
+local SCRIPTS_PATH   = "scripts"
+local INDEX_FILE     = "index.json"
+local CHANGELOG_FILE = "CHANGELOG.md"
 
--- Built automatically from the above:
 local RAW_BASE = string.format(
     "https://raw.githubusercontent.com/%s/%s/%s",
     REPO_OWNER, REPO_NAME, REPO_BRANCH
@@ -37,79 +20,130 @@ local API_BASE = string.format(
     REPO_OWNER, REPO_NAME
 )
 
--- Example: Replace the above with your own repo:
--- REPO_OWNER = "myuser"
--- REPO_NAME  = "my-scripts"
--- REPO_BRANCH = "main"
-
 local LOADER_VERSION = "1.0.0"
-local CACHE_FOLDER = "bastion_cache"
+local CACHE_FOLDER   = "starscripts_cache"
 
 --------------------------------------------------------------------------------
--- SECTION 2: THEME
+-- THEME PRESETS
 --------------------------------------------------------------------------------
 
-local Theme = {
-    Background      = Color3.fromRGB(18, 18, 22),
-    Surface         = Color3.fromRGB(24, 24, 30),
-    SurfaceHover    = Color3.fromRGB(30, 30, 38),
-    SurfaceActive   = Color3.fromRGB(34, 34, 44),
-    Panel           = Color3.fromRGB(28, 28, 36),
-    Border          = Color3.fromRGB(42, 42, 54),
-    BorderLight     = Color3.fromRGB(52, 52, 66),
-    Text            = Color3.fromRGB(220, 220, 228),
-    TextMuted       = Color3.fromRGB(140, 140, 158),
-    TextDim         = Color3.fromRGB(90, 90, 108),
-    Accent          = Color3.fromRGB(100, 108, 190),
-    AccentHover     = Color3.fromRGB(120, 128, 210),
-    AccentDim       = Color3.fromRGB(60, 66, 120),
-    Success         = Color3.fromRGB(72, 180, 110),
-    Error           = Color3.fromRGB(200, 72, 72),
-    Warning         = Color3.fromRGB(210, 170, 60),
-    Shadow          = Color3.fromRGB(0, 0, 0),
-    Transparent     = Color3.fromRGB(0, 0, 0),
-    CornerRadius    = UDim.new(0, 4),
-    CornerRadiusLg  = UDim.new(0, 6),
-    Font            = Enum.Font.Code,
-    FontBold        = Enum.Font.Code,
+local ThemePresets = {
+    Midnight = {
+        Background   = Color3.fromRGB(8, 8, 12),
+        Surface      = Color3.fromRGB(14, 14, 20),
+        SurfaceHover = Color3.fromRGB(20, 20, 28),
+        SurfaceActive= Color3.fromRGB(24, 24, 34),
+        Panel        = Color3.fromRGB(12, 12, 18),
+        Border       = Color3.fromRGB(30, 30, 42),
+        Text         = Color3.fromRGB(210, 210, 220),
+        TextMuted    = Color3.fromRGB(120, 120, 140),
+        TextDim      = Color3.fromRGB(70, 70, 88),
+        Accent       = Color3.fromRGB(90, 100, 180),
+        AccentHover  = Color3.fromRGB(110, 120, 200),
+        AccentDim    = Color3.fromRGB(45, 50, 100),
+        Success      = Color3.fromRGB(60, 170, 100),
+        Error        = Color3.fromRGB(190, 60, 60),
+        Warning      = Color3.fromRGB(200, 160, 50),
+    },
+    Abyss = {
+        Background   = Color3.fromRGB(4, 4, 8),
+        Surface      = Color3.fromRGB(10, 10, 16),
+        SurfaceHover = Color3.fromRGB(16, 16, 24),
+        SurfaceActive= Color3.fromRGB(20, 20, 30),
+        Panel        = Color3.fromRGB(8, 8, 14),
+        Border       = Color3.fromRGB(24, 24, 36),
+        Text         = Color3.fromRGB(200, 200, 214),
+        TextMuted    = Color3.fromRGB(100, 100, 124),
+        TextDim      = Color3.fromRGB(56, 56, 74),
+        Accent       = Color3.fromRGB(70, 90, 200),
+        AccentHover  = Color3.fromRGB(90, 110, 220),
+        AccentDim    = Color3.fromRGB(35, 45, 110),
+        Success      = Color3.fromRGB(50, 160, 90),
+        Error        = Color3.fromRGB(180, 50, 50),
+        Warning      = Color3.fromRGB(190, 150, 40),
+    },
+    Void = {
+        Background   = Color3.fromRGB(2, 2, 4),
+        Surface      = Color3.fromRGB(8, 8, 12),
+        SurfaceHover = Color3.fromRGB(14, 14, 20),
+        SurfaceActive= Color3.fromRGB(18, 18, 26),
+        Panel        = Color3.fromRGB(6, 6, 10),
+        Border       = Color3.fromRGB(20, 20, 32),
+        Text         = Color3.fromRGB(195, 195, 210),
+        TextMuted    = Color3.fromRGB(90, 90, 112),
+        TextDim      = Color3.fromRGB(50, 50, 66),
+        Accent       = Color3.fromRGB(130, 80, 200),
+        AccentHover  = Color3.fromRGB(150, 100, 220),
+        AccentDim    = Color3.fromRGB(65, 40, 110),
+        Success      = Color3.fromRGB(50, 160, 90),
+        Error        = Color3.fromRGB(180, 50, 50),
+        Warning      = Color3.fromRGB(190, 150, 40),
+    },
+    Blood = {
+        Background   = Color3.fromRGB(6, 4, 4),
+        Surface      = Color3.fromRGB(12, 8, 8),
+        SurfaceHover = Color3.fromRGB(20, 12, 12),
+        SurfaceActive= Color3.fromRGB(26, 16, 16),
+        Panel        = Color3.fromRGB(10, 6, 6),
+        Border       = Color3.fromRGB(36, 20, 20),
+        Text         = Color3.fromRGB(210, 200, 200),
+        TextMuted    = Color3.fromRGB(130, 100, 100),
+        TextDim      = Color3.fromRGB(80, 56, 56),
+        Accent       = Color3.fromRGB(200, 50, 60),
+        AccentHover  = Color3.fromRGB(220, 70, 80),
+        AccentDim    = Color3.fromRGB(110, 25, 30),
+        Success      = Color3.fromRGB(60, 170, 100),
+        Error        = Color3.fromRGB(200, 40, 40),
+        Warning      = Color3.fromRGB(200, 150, 40),
+    },
 }
 
--- Accent presets for settings
-local AccentPresets = {
-    Purple = Color3.fromRGB(100, 108, 190),
-    Blue   = Color3.fromRGB(70, 130, 200),
-    Gray   = Color3.fromRGB(120, 120, 140),
-}
+-- Active theme (defaults to Midnight, loaded from settings later)
+local Theme = {}
+local CurrentThemeName = "Midnight"
+
+local function applyTheme(name)
+    local preset = ThemePresets[name]
+    if not preset then return end
+    CurrentThemeName = name
+    for k, v in pairs(preset) do
+        Theme[k] = v
+    end
+    Theme.CornerRadius   = UDim.new(0, 4)
+    Theme.CornerRadiusLg = UDim.new(0, 6)
+    Theme.Font           = Enum.Font.Code
+    Theme.FontBold       = Enum.Font.Code
+end
+
+applyTheme("Midnight")
 
 --------------------------------------------------------------------------------
--- SECTION 3: SERVICES & ENVIRONMENT DETECTION
+-- SERVICES
 --------------------------------------------------------------------------------
 
-local Players         = game:GetService("Players")
-local TweenService    = game:GetService("TweenService")
+local Players          = game:GetService("Players")
+local TweenService     = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local HttpService     = game:GetService("HttpService")
-local RunService      = game:GetService("RunService")
-local CoreGui         = game:GetService("CoreGui")
+local HttpService      = game:GetService("HttpService")
+local RunService       = game:GetService("RunService")
+local CoreGui          = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera
+local Camera      = workspace.CurrentCamera
 
--- Settings state
 local Settings = {
-    AutoUpdate = true,
+    AutoUpdate   = true,
     CacheLocally = true,
-    AccentName = "Purple",
+    ThemeName    = "Midnight",
 }
 
--- Script cache
-local ScriptCache = {}
-local ScriptList = {}
+local ScriptCache   = {}
+local ScriptList    = {}
 local ChangelogText = ""
-local RepoOnline = false
+local RepoOnline    = false
 
 --------------------------------------------------------------------------------
--- SECTION 4: HTTP WRAPPER (EXECUTOR COMPATIBILITY)
+-- HTTP WRAPPER
 --------------------------------------------------------------------------------
 
 local httpRequest = (function()
@@ -118,7 +152,6 @@ local httpRequest = (function()
     if request then return request end
     if fluxus and fluxus.request then return fluxus.request end
     if http and http.request then return http.request end
-    -- Fallback wrapper around game:HttpGet
     return nil
 end)()
 
@@ -131,7 +164,7 @@ local function HttpGet(url, retries)
                     Url = url,
                     Method = "GET",
                     Headers = {
-                        ["User-Agent"] = "BastionLoader/" .. LOADER_VERSION,
+                        ["User-Agent"] = "StarScripts/" .. LOADER_VERSION,
                         ["Accept"] = "application/vnd.github.v3+json",
                     },
                 })
@@ -141,7 +174,6 @@ local function HttpGet(url, retries)
                     error("HTTP " .. tostring(response.StatusCode))
                 end
             else
-                -- Fallback: game:HttpGet (may be blocked)
                 return game:HttpGet(url, true)
             end
         end)
@@ -164,7 +196,7 @@ local function HttpGetJSON(url, retries)
 end
 
 --------------------------------------------------------------------------------
--- SECTION 5: FILE SYSTEM WRAPPER
+-- FILE SYSTEM
 --------------------------------------------------------------------------------
 
 local FS = {}
@@ -180,9 +212,7 @@ function FS.ensureFolder(path)
 end
 
 function FS.write(path, content)
-    if writefile then
-        pcall(writefile, path, content)
-    end
+    if writefile then pcall(writefile, path, content) end
 end
 
 function FS.read(path)
@@ -194,16 +224,12 @@ function FS.read(path)
 end
 
 function FS.exists(path)
-    if isfile then
-        return isfile(path)
-    end
+    if isfile then return isfile(path) end
     return false
 end
 
 function FS.delete(path)
-    if delfile then
-        pcall(delfile, path)
-    end
+    if delfile then pcall(delfile, path) end
 end
 
 function FS.listFiles(path)
@@ -215,7 +241,7 @@ function FS.listFiles(path)
 end
 
 --------------------------------------------------------------------------------
--- SECTION 6: CACHE MANAGER
+-- CACHE MANAGER
 --------------------------------------------------------------------------------
 
 local CacheManager = {}
@@ -236,9 +262,7 @@ function CacheManager.cacheScript(name, code)
 end
 
 function CacheManager.getScript(name)
-    if ScriptCache[name] then
-        return ScriptCache[name]
-    end
+    if ScriptCache[name] then return ScriptCache[name] end
     if FS.supported() and Settings.CacheLocally then
         local data = FS.read(CACHE_FOLDER .. "/scripts/" .. name .. ".lua")
         if data then
@@ -269,14 +293,8 @@ end
 
 function CacheManager.clearAll()
     if FS.supported() then
-        local scripts = FS.listFiles(CACHE_FOLDER .. "/scripts")
-        for _, f in ipairs(scripts) do
-            FS.delete(f)
-        end
-        local configs = FS.listFiles(CACHE_FOLDER .. "/configs")
-        for _, f in ipairs(configs) do
-            FS.delete(f)
-        end
+        for _, f in ipairs(FS.listFiles(CACHE_FOLDER .. "/scripts")) do FS.delete(f) end
+        for _, f in ipairs(FS.listFiles(CACHE_FOLDER .. "/configs")) do FS.delete(f) end
     end
     ScriptCache = {}
 end
@@ -284,8 +302,7 @@ end
 function CacheManager.saveSettings()
     if FS.supported() then
         FS.ensureFolder(CACHE_FOLDER)
-        local json = HttpService:JSONEncode(Settings)
-        FS.write(CACHE_FOLDER .. "/settings.json", json)
+        FS.write(CACHE_FOLDER .. "/settings.json", HttpService:JSONEncode(Settings))
     end
 end
 
@@ -295,56 +312,37 @@ function CacheManager.loadSettings()
         if data then
             local ok, parsed = pcall(HttpService.JSONDecode, HttpService, data)
             if ok and type(parsed) == "table" then
-                for k, v in pairs(parsed) do
-                    Settings[k] = v
-                end
+                for k, v in pairs(parsed) do Settings[k] = v end
             end
         end
     end
-    -- Apply accent
-    if AccentPresets[Settings.AccentName] then
-        Theme.Accent = AccentPresets[Settings.AccentName]
-        Theme.AccentHover = Color3.fromRGB(
-            math.min(255, Theme.Accent.R * 255 + 20),
-            math.min(255, Theme.Accent.G * 255 + 20),
-            math.min(255, Theme.Accent.B * 255 + 20)
-        )
-        Theme.AccentDim = Color3.fromRGB(
-            Theme.Accent.R * 255 * 0.6,
-            Theme.Accent.G * 255 * 0.6,
-            Theme.Accent.B * 255 * 0.6
-        )
+    if ThemePresets[Settings.ThemeName] then
+        applyTheme(Settings.ThemeName)
     end
 end
 
 --------------------------------------------------------------------------------
--- SECTION 7: REPO FETCHER
+-- REPO FETCHER
 --------------------------------------------------------------------------------
 
 local RepoFetcher = {}
 
 function RepoFetcher.fetchIndex()
-    local url = RAW_BASE .. "/" .. INDEX_FILE
-    local data = HttpGetJSON(url, 2)
-    if data and type(data) == "table" and #data > 0 then
-        return data
-    end
+    local data = HttpGetJSON(RAW_BASE .. "/" .. INDEX_FILE, 2)
+    if data and type(data) == "table" and #data > 0 then return data end
     return nil
 end
 
 function RepoFetcher.discoverScripts()
-    local url = API_BASE .. "/" .. SCRIPTS_PATH .. "?ref=" .. REPO_BRANCH
-    local data = HttpGetJSON(url, 2)
-    if not data or type(data) ~= "table" then
-        return nil
-    end
+    local data = HttpGetJSON(API_BASE .. "/" .. SCRIPTS_PATH .. "?ref=" .. REPO_BRANCH, 2)
+    if not data or type(data) ~= "table" then return nil end
     local discovered = {}
     for _, item in ipairs(data) do
         if item.type == "dir" then
             table.insert(discovered, {
                 name = item.name,
                 folder = item.name,
-                description = "Auto-discovered script",
+                description = "",
                 tags = {},
                 category = "Uncategorized",
             })
@@ -354,67 +352,44 @@ function RepoFetcher.discoverScripts()
 end
 
 function RepoFetcher.fetchConfig(folderName)
-    -- Try config.json first
-    local url = RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. folderName .. "/config.json"
-    local data = HttpGetJSON(url, 1)
+    local data = HttpGetJSON(RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. folderName .. "/config.json", 1)
     if data then return data end
 
-    -- Try config.lua (parse simple key=value)
-    url = RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. folderName .. "/config.lua"
-    local body = HttpGet(url, 1)
+    local body = HttpGet(RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. folderName .. "/config.lua", 1)
     if body then
         local config = {}
-        -- Parse simple return table
-        local ok, result = pcall(function()
-            -- Try to extract fields from Lua table syntax
-            config.name = body:match('name%s*=%s*"(.-)"') or folderName
+        local ok = pcall(function()
+            config.name        = body:match('name%s*=%s*"(.-)"') or folderName
             config.description = body:match('description%s*=%s*"(.-)"') or ""
-            config.author = body:match('author%s*=%s*"(.-)"') or "Unknown"
-            config.version = body:match('version%s*=%s*"(.-)"') or "1.0"
-            config.category = body:match('category%s*=%s*"(.-)"') or "Uncategorized"
-            config.entrypoint = body:match('entrypoint%s*=%s*"(.-)"') or "script.lua"
+            config.author      = body:match('author%s*=%s*"(.-)"') or "Unknown"
+            config.version     = body:match('version%s*=%s*"(.-)"') or "1.0"
+            config.category    = body:match('category%s*=%s*"(.-)"') or "Uncategorized"
+            config.entrypoint  = body:match('entrypoint%s*=%s*"(.-)"') or "script.lua"
             local tagsStr = body:match('tags%s*=%s*{(.-)}')
+            config.tags = {}
             if tagsStr then
-                config.tags = {}
-                for tag in tagsStr:gmatch('"(.-)"') do
-                    table.insert(config.tags, tag)
-                end
-            else
-                config.tags = {}
+                for tag in tagsStr:gmatch('"(.-)"') do table.insert(config.tags, tag) end
             end
-            return config
         end)
-        if ok then return result end
+        if ok then return config end
     end
-
     return nil
 end
 
 function RepoFetcher.fetchScriptCode(folderName, entrypoint)
     entrypoint = entrypoint or "script.lua"
-    local url = RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. folderName .. "/" .. entrypoint
-    return HttpGet(url, 2)
+    return HttpGet(RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. folderName .. "/" .. entrypoint, 2)
 end
 
 function RepoFetcher.fetchChangelog()
-    local url = RAW_BASE .. "/" .. CHANGELOG_FILE
-    local body = HttpGet(url, 1)
+    local body = HttpGet(RAW_BASE .. "/" .. CHANGELOG_FILE, 1)
     if body then return body end
-
-    -- Try changelog.txt
-    url = RAW_BASE .. "/changelog.txt"
-    body = HttpGet(url, 1)
-    return body
+    return HttpGet(RAW_BASE .. "/changelog.txt", 1)
 end
 
 function RepoFetcher.loadAllScripts()
-    -- Try index.json first
     local index = RepoFetcher.fetchIndex()
-    if not index then
-        -- Auto-discover
-        index = RepoFetcher.discoverScripts()
-    end
-
+    if not index then index = RepoFetcher.discoverScripts() end
     if not index then
         RepoOnline = false
         return {}
@@ -422,11 +397,10 @@ function RepoFetcher.loadAllScripts()
 
     RepoOnline = true
     local scripts = {}
-
     for _, entry in ipairs(index) do
         local folder = entry.folder or entry.name
         local config = RepoFetcher.fetchConfig(folder)
-        local scriptData = {
+        local s = {
             name        = (config and config.name) or entry.name or folder,
             folder      = folder,
             description = (config and config.description) or entry.description or "",
@@ -438,99 +412,161 @@ function RepoFetcher.loadAllScripts()
             lastUpdate  = entry.lastUpdate or (config and config.lastUpdate) or "",
             enabled     = true,
         }
-        if config then
-            CacheManager.cacheConfig(folder, config)
-        end
-        table.insert(scripts, scriptData)
+        if config then CacheManager.cacheConfig(folder, config) end
+        table.insert(scripts, s)
     end
 
-    -- Fetch changelog
     ChangelogText = RepoFetcher.fetchChangelog() or "No changelog available."
-
     return scripts
 end
 
 --------------------------------------------------------------------------------
--- SECTION 8: UI BUILDER
+-- UI SETUP
 --------------------------------------------------------------------------------
 
--- Cleanup previous instance
-if CoreGui:FindFirstChild("BastionLoader") then
-    CoreGui:FindFirstChild("BastionLoader"):Destroy()
+if CoreGui:FindFirstChild("StarScripts") then
+    CoreGui:FindFirstChild("StarScripts"):Destroy()
 end
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "BastionLoader"
+ScreenGui.Name = "StarScripts"
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 
-pcall(function()
-    ScreenGui.Parent = CoreGui
-end)
+pcall(function() ScreenGui.Parent = CoreGui end)
 if not ScreenGui.Parent then
     ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 end
 
--- Viewport sizing
+-- viewport scaling
 local ViewportSize = Camera.ViewportSize
 local IsMobile = ViewportSize.X < 800
-local Scale = IsMobile and 0.85 or 1.0
+local Scale = IsMobile and 0.78 or 1.0
 
-local WINDOW_WIDTH = math.floor(680 * Scale)
-local WINDOW_HEIGHT = math.floor(480 * Scale)
-local SIDEBAR_WIDTH = math.floor(140 * Scale)
-local TOPBAR_HEIGHT = math.floor(36 * Scale)
-local SEARCHBAR_HEIGHT = math.floor(32 * Scale)
-local CARD_HEIGHT = math.floor(72 * Scale)
-local FONT_SIZE_NORMAL = math.floor(13 * Scale)
-local FONT_SIZE_SMALL = math.floor(11 * Scale)
-local FONT_SIZE_TITLE = math.floor(14 * Scale)
-local FONT_SIZE_HEADER = math.floor(16 * Scale)
+local WINDOW_WIDTH      = math.floor(680 * Scale)
+local WINDOW_HEIGHT     = math.floor(480 * Scale)
+local SIDEBAR_WIDTH     = math.floor(IsMobile and 110 or 140 * Scale)
+local TOPBAR_HEIGHT     = math.floor(36 * Scale)
+local SEARCHBAR_HEIGHT  = math.floor(32 * Scale)
+local CARD_HEIGHT       = math.floor(72 * Scale)
+local FONT_SIZE_NORMAL  = math.floor(13 * Scale)
+local FONT_SIZE_SMALL   = math.floor(11 * Scale)
+local FONT_SIZE_TITLE   = math.floor(14 * Scale)
+local FONT_SIZE_HEADER  = math.floor(16 * Scale)
+local FONT_SIZE_LOADING = math.floor(22 * Scale)
 
--- Tween helper
-local function tween(instance, props, duration, style)
-    duration = duration or 0.2
+-- helpers
+local function tween(inst, props, dur, style)
+    dur = dur or 0.2
     style = style or Enum.EasingStyle.Quad
-    local ti = TweenInfo.new(duration, style, Enum.EasingDirection.Out)
-    TweenService:Create(instance, ti, props):Play()
+    TweenService:Create(inst, TweenInfo.new(dur, style, Enum.EasingDirection.Out), props):Play()
 end
 
--- Corner helper
-local function addCorner(parent, radius)
+local function addCorner(p, r)
     local c = Instance.new("UICorner")
-    c.CornerRadius = radius or Theme.CornerRadius
-    c.Parent = parent
+    c.CornerRadius = r or Theme.CornerRadius
+    c.Parent = p
     return c
 end
 
--- Stroke helper
-local function addStroke(parent, color, thickness)
+local function addStroke(p, col, th)
     local s = Instance.new("UIStroke")
-    s.Color = color or Theme.Border
-    s.Thickness = thickness or 1
+    s.Color = col or Theme.Border
+    s.Thickness = th or 1
     s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    s.Parent = parent
+    s.Parent = p
     return s
 end
 
--- Padding helper
-local function addPadding(parent, t, b, l, r)
-    local p = Instance.new("UIPadding")
-    p.PaddingTop = UDim.new(0, t or 6)
-    p.PaddingBottom = UDim.new(0, b or 6)
-    p.PaddingLeft = UDim.new(0, l or 8)
-    p.PaddingRight = UDim.new(0, r or 8)
-    p.Parent = parent
-    return p
+local function addPadding(p, t, b, l, r)
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop    = UDim.new(0, t or 6)
+    pad.PaddingBottom = UDim.new(0, b or 6)
+    pad.PaddingLeft   = UDim.new(0, l or 8)
+    pad.PaddingRight  = UDim.new(0, r or 8)
+    pad.Parent = p
+    return pad
 end
 
--- Toast system
+--------------------------------------------------------------------------------
+-- LOADING SCREEN
+--------------------------------------------------------------------------------
+
+local LoadScreen = Instance.new("Frame")
+LoadScreen.Name = "LoadScreen"
+LoadScreen.Size = UDim2.new(1, 0, 1, 0)
+LoadScreen.BackgroundColor3 = Color3.fromRGB(4, 4, 8)
+LoadScreen.BorderSizePixel = 0
+LoadScreen.ZIndex = 100
+LoadScreen.Parent = ScreenGui
+
+local loadTitle = Instance.new("TextLabel")
+loadTitle.Size = UDim2.new(1, 0, 0, 40)
+loadTitle.Position = UDim2.new(0, 0, 0.38, 0)
+loadTitle.BackgroundTransparency = 1
+loadTitle.Text = "STARSCRIPTS"
+loadTitle.TextColor3 = Color3.fromRGB(200, 200, 216)
+loadTitle.Font = Enum.Font.Code
+loadTitle.TextSize = FONT_SIZE_LOADING + 6
+loadTitle.ZIndex = 101
+loadTitle.Parent = LoadScreen
+
+local loadSub = Instance.new("TextLabel")
+loadSub.Size = UDim2.new(1, 0, 0, 20)
+loadSub.Position = UDim2.new(0, 0, 0.38, 40)
+loadSub.BackgroundTransparency = 1
+loadSub.Text = "loading..."
+loadSub.TextColor3 = Color3.fromRGB(80, 80, 100)
+loadSub.Font = Enum.Font.Code
+loadSub.TextSize = FONT_SIZE_SMALL
+loadSub.ZIndex = 101
+loadSub.Parent = LoadScreen
+
+-- progress bar
+local loadBarBg = Instance.new("Frame")
+loadBarBg.Size = UDim2.new(0, 200, 0, 3)
+loadBarBg.Position = UDim2.new(0.5, -100, 0.38, 68)
+loadBarBg.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+loadBarBg.BorderSizePixel = 0
+loadBarBg.ZIndex = 101
+addCorner(loadBarBg, UDim.new(0, 2))
+loadBarBg.Parent = LoadScreen
+
+local loadBarFill = Instance.new("Frame")
+loadBarFill.Size = UDim2.new(0, 0, 1, 0)
+loadBarFill.BackgroundColor3 = Color3.fromRGB(90, 100, 180)
+loadBarFill.BorderSizePixel = 0
+loadBarFill.ZIndex = 102
+addCorner(loadBarFill, UDim.new(0, 2))
+loadBarFill.Parent = loadBarBg
+
+local function setLoadProgress(pct, statusText)
+    tween(loadBarFill, {Size = UDim2.new(0, 200 * pct, 1, 0)}, 0.3)
+    if statusText then loadSub.Text = statusText end
+end
+
+local function dismissLoadScreen()
+    tween(loadTitle, {TextTransparency = 1}, 0.4)
+    tween(loadSub, {TextTransparency = 1}, 0.4)
+    tween(loadBarBg, {BackgroundTransparency = 1}, 0.4)
+    tween(loadBarFill, {BackgroundTransparency = 1}, 0.4)
+    tween(LoadScreen, {BackgroundTransparency = 1}, 0.5)
+    task.delay(0.55, function()
+        LoadScreen:Destroy()
+    end)
+end
+
+--------------------------------------------------------------------------------
+-- TOAST SYSTEM
+--------------------------------------------------------------------------------
+
 local ToastContainer = Instance.new("Frame")
 ToastContainer.Name = "Toasts"
 ToastContainer.Size = UDim2.new(0, 260, 1, 0)
 ToastContainer.Position = UDim2.new(1, -270, 0, 0)
 ToastContainer.BackgroundTransparency = 1
+ToastContainer.ZIndex = 90
 ToastContainer.Parent = ScreenGui
 
 local toastLayout = Instance.new("UIListLayout")
@@ -545,59 +581,56 @@ local function showToast(message, toastType, duration)
     local color = Theme.Accent
     if toastType == "success" then color = Theme.Success
     elseif toastType == "error" then color = Theme.Error
-    elseif toastType == "warning" then color = Theme.Warning
-    end
+    elseif toastType == "warning" then color = Theme.Warning end
 
     local toast = Instance.new("Frame")
-    toast.Size = UDim2.new(0, 250, 0, 36)
+    toast.Size = UDim2.new(0, 250, 0, 34)
     toast.BackgroundColor3 = Theme.Surface
-    toast.BackgroundTransparency = 0.05
+    toast.BackgroundTransparency = 1
     toast.BorderSizePixel = 0
+    toast.ZIndex = 91
     addCorner(toast, Theme.CornerRadius)
     addStroke(toast, color, 1)
 
-    -- Accent bar on left
     local bar = Instance.new("Frame")
     bar.Size = UDim2.new(0, 3, 1, -8)
     bar.Position = UDim2.new(0, 4, 0, 4)
     bar.BackgroundColor3 = color
+    bar.BackgroundTransparency = 1
     bar.BorderSizePixel = 0
+    bar.ZIndex = 92
     addCorner(bar, UDim.new(0, 2))
     bar.Parent = toast
 
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -20, 1, 0)
-    label.Position = UDim2.new(0, 14, 0, 0)
-    label.BackgroundTransparency = 1
-    label.Text = message
-    label.TextColor3 = Theme.Text
-    label.Font = Theme.Font
-    label.TextSize = FONT_SIZE_SMALL
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.TextTruncate = Enum.TextTruncate.AtEnd
-    label.Parent = toast
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -20, 1, 0)
+    lbl.Position = UDim2.new(0, 14, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = message
+    lbl.TextColor3 = Theme.Text
+    lbl.Font = Theme.Font
+    lbl.TextSize = FONT_SIZE_SMALL
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextTruncate = Enum.TextTruncate.AtEnd
+    lbl.TextTransparency = 1
+    lbl.ZIndex = 92
+    lbl.Parent = toast
 
-    toast.BackgroundTransparency = 1
-    label.TextTransparency = 1
-    bar.BackgroundTransparency = 1
     toast.Parent = ToastContainer
-
     tween(toast, {BackgroundTransparency = 0.05}, 0.3)
-    tween(label, {TextTransparency = 0}, 0.3)
+    tween(lbl, {TextTransparency = 0}, 0.3)
     tween(bar, {BackgroundTransparency = 0}, 0.3)
 
     task.delay(duration, function()
         tween(toast, {BackgroundTransparency = 1}, 0.4)
-        tween(label, {TextTransparency = 1}, 0.4)
+        tween(lbl, {TextTransparency = 1}, 0.4)
         tween(bar, {BackgroundTransparency = 1}, 0.4)
-        task.delay(0.5, function()
-            toast:Destroy()
-        end)
+        task.delay(0.5, function() toast:Destroy() end)
     end)
 end
 
 --------------------------------------------------------------------------------
--- SECTION 9: MAIN WINDOW
+-- MAIN WINDOW (hidden until load screen finishes)
 --------------------------------------------------------------------------------
 
 local MainFrame = Instance.new("Frame")
@@ -607,32 +640,31 @@ MainFrame.Position = UDim2.new(0.5, -WINDOW_WIDTH / 2, 0.5, -WINDOW_HEIGHT / 2)
 MainFrame.BackgroundColor3 = Theme.Background
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
+MainFrame.Visible = false
 addCorner(MainFrame, Theme.CornerRadiusLg)
 addStroke(MainFrame, Theme.Border, 1)
 MainFrame.Parent = ScreenGui
 
--- Drop shadow (subtle)
 local shadow = Instance.new("ImageLabel")
 shadow.Name = "Shadow"
 shadow.Size = UDim2.new(1, 30, 1, 30)
 shadow.Position = UDim2.new(0, -15, 0, -15)
 shadow.BackgroundTransparency = 1
-shadow.ImageTransparency = 0.6
+shadow.ImageTransparency = 0.5
 shadow.Image = "rbxassetid://5554236805"
 shadow.ScaleType = Enum.ScaleType.Slice
 shadow.SliceCenter = Rect.new(23, 23, 277, 277)
 shadow.ZIndex = -1
 shadow.Parent = MainFrame
 
--- Dragging
+-- dragging
 local dragging = false
 local dragStart, startPos
 
 MainFrame.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or
        input.UserInputType == Enum.UserInputType.Touch then
-        local absPos = MainFrame.AbsolutePosition
-        local relY = input.Position.Y - absPos.Y
+        local relY = input.Position.Y - MainFrame.AbsolutePosition.Y
         if relY <= TOPBAR_HEIGHT then
             dragging = true
             dragStart = input.Position
@@ -644,11 +676,9 @@ end)
 UserInputService.InputChanged:Connect(function(input)
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or
                      input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - dragStart
-        MainFrame.Position = UDim2.new(
-            startPos.X.Scale, startPos.X.Offset + delta.X,
-            startPos.Y.Scale, startPos.Y.Offset + delta.Y
-        )
+        local d = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X,
+                                        startPos.Y.Scale, startPos.Y.Offset + d.Y)
     end
 end)
 
@@ -660,7 +690,7 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 --------------------------------------------------------------------------------
--- SECTION 10: TOP BAR
+-- TOP BAR
 --------------------------------------------------------------------------------
 
 local TopBar = Instance.new("Frame")
@@ -670,58 +700,55 @@ TopBar.BackgroundColor3 = Theme.Surface
 TopBar.BorderSizePixel = 0
 TopBar.Parent = MainFrame
 
-local topBarBottom = Instance.new("Frame")
-topBarBottom.Size = UDim2.new(1, 0, 0, 1)
-topBarBottom.Position = UDim2.new(0, 0, 1, -1)
-topBarBottom.BackgroundColor3 = Theme.Border
-topBarBottom.BorderSizePixel = 0
-topBarBottom.Parent = TopBar
+local topLine = Instance.new("Frame")
+topLine.Size = UDim2.new(1, 0, 0, 1)
+topLine.Position = UDim2.new(0, 0, 1, -1)
+topLine.BackgroundColor3 = Theme.Border
+topLine.BorderSizePixel = 0
+topLine.Parent = TopBar
 
--- Title
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(0, 120, 1, 0)
+TitleLabel.Size = UDim2.new(0, 130, 1, 0)
 TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "BASTION"
+TitleLabel.Text = "starscripts"
 TitleLabel.TextColor3 = Theme.Text
 TitleLabel.Font = Theme.FontBold
 TitleLabel.TextSize = FONT_SIZE_HEADER
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = TopBar
 
--- Version badge
 local VersionBadge = Instance.new("TextLabel")
-VersionBadge.Size = UDim2.new(0, 40, 0, 16)
-VersionBadge.Position = UDim2.new(0, 86, 0.5, -8)
+VersionBadge.Size = UDim2.new(0, 36, 0, 14)
+VersionBadge.Position = UDim2.new(0, 108, 0.5, -7)
 VersionBadge.BackgroundColor3 = Theme.AccentDim
 VersionBadge.BackgroundTransparency = 0.4
 VersionBadge.BorderSizePixel = 0
 VersionBadge.Text = "v" .. LOADER_VERSION
 VersionBadge.TextColor3 = Theme.Accent
 VersionBadge.Font = Theme.Font
-VersionBadge.TextSize = FONT_SIZE_SMALL - 1
+VersionBadge.TextSize = FONT_SIZE_SMALL - 2
 addCorner(VersionBadge, UDim.new(0, 3))
 VersionBadge.Parent = TopBar
 
--- Status pill
 local StatusPill = Instance.new("TextLabel")
 StatusPill.Name = "StatusPill"
-StatusPill.Size = UDim2.new(0, 70, 0, 18)
-StatusPill.Position = UDim2.new(0, 132, 0.5, -9)
+StatusPill.Size = UDim2.new(0, 62, 0, 16)
+StatusPill.Position = UDim2.new(0, 150, 0.5, -8)
 StatusPill.BackgroundColor3 = Theme.AccentDim
 StatusPill.BackgroundTransparency = 0.5
 StatusPill.BorderSizePixel = 0
-StatusPill.Text = "  loading..."
+StatusPill.Text = "      ..."
 StatusPill.TextColor3 = Theme.TextMuted
 StatusPill.Font = Theme.Font
-StatusPill.TextSize = FONT_SIZE_SMALL - 1
+StatusPill.TextSize = FONT_SIZE_SMALL - 2
 StatusPill.TextXAlignment = Enum.TextXAlignment.Left
-addCorner(StatusPill, UDim.new(0, 9))
+addCorner(StatusPill, UDim.new(0, 8))
 StatusPill.Parent = TopBar
 
 local statusDot = Instance.new("Frame")
-statusDot.Size = UDim2.new(0, 6, 0, 6)
-statusDot.Position = UDim2.new(0, 5, 0.5, -3)
+statusDot.Size = UDim2.new(0, 5, 0, 5)
+statusDot.Position = UDim2.new(0, 5, 0.5, -2)
 statusDot.BackgroundColor3 = Theme.Warning
 statusDot.BorderSizePixel = 0
 addCorner(statusDot, UDim.new(1, 0))
@@ -729,111 +756,94 @@ statusDot.Parent = StatusPill
 
 local function updateStatus(online)
     if online then
-        StatusPill.Text = "  online"
+        StatusPill.Text = "      online"
         statusDot.BackgroundColor3 = Theme.Success
         StatusPill.TextColor3 = Theme.Success
     else
-        StatusPill.Text = "  offline"
+        StatusPill.Text = "      offline"
         statusDot.BackgroundColor3 = Theme.Error
         StatusPill.TextColor3 = Theme.Error
     end
 end
 
--- Close button
+-- close
 local CloseBtn = Instance.new("TextButton")
-CloseBtn.Name = "Close"
 CloseBtn.Size = UDim2.new(0, TOPBAR_HEIGHT, 0, TOPBAR_HEIGHT)
 CloseBtn.Position = UDim2.new(1, -TOPBAR_HEIGHT, 0, 0)
 CloseBtn.BackgroundTransparency = 1
-CloseBtn.Text = "×"
+CloseBtn.Text = "x"
 CloseBtn.TextColor3 = Theme.TextMuted
 CloseBtn.Font = Theme.Font
-CloseBtn.TextSize = 20
+CloseBtn.TextSize = 16
 CloseBtn.BorderSizePixel = 0
 CloseBtn.Parent = TopBar
 
-CloseBtn.MouseEnter:Connect(function()
-    tween(CloseBtn, {TextColor3 = Theme.Error}, 0.15)
-end)
-CloseBtn.MouseLeave:Connect(function()
-    tween(CloseBtn, {TextColor3 = Theme.TextMuted}, 0.15)
-end)
+CloseBtn.MouseEnter:Connect(function() tween(CloseBtn, {TextColor3 = Theme.Error}, 0.15) end)
+CloseBtn.MouseLeave:Connect(function() tween(CloseBtn, {TextColor3 = Theme.TextMuted}, 0.15) end)
 CloseBtn.MouseButton1Click:Connect(function()
+    CacheManager.saveSettings()
     tween(MainFrame, {Size = UDim2.new(0, WINDOW_WIDTH, 0, 0)}, 0.3, Enum.EasingStyle.Back)
-    task.delay(0.35, function()
-        ScreenGui:Destroy()
-    end)
+    task.delay(0.35, function() ScreenGui:Destroy() end)
 end)
 
--- Minimize button
+-- minimize
 local MinBtn = Instance.new("TextButton")
-MinBtn.Name = "Minimize"
 MinBtn.Size = UDim2.new(0, TOPBAR_HEIGHT, 0, TOPBAR_HEIGHT)
 MinBtn.Position = UDim2.new(1, -TOPBAR_HEIGHT * 2, 0, 0)
 MinBtn.BackgroundTransparency = 1
-MinBtn.Text = "—"
+MinBtn.Text = "-"
 MinBtn.TextColor3 = Theme.TextMuted
 MinBtn.Font = Theme.Font
-MinBtn.TextSize = 14
+MinBtn.TextSize = 16
 MinBtn.BorderSizePixel = 0
 MinBtn.Parent = TopBar
 
 local minimized = false
 
-MinBtn.MouseEnter:Connect(function()
-    tween(MinBtn, {TextColor3 = Theme.Warning}, 0.15)
-end)
-MinBtn.MouseLeave:Connect(function()
-    tween(MinBtn, {TextColor3 = Theme.TextMuted}, 0.15)
-end)
+MinBtn.MouseEnter:Connect(function() tween(MinBtn, {TextColor3 = Theme.Warning}, 0.15) end)
+MinBtn.MouseLeave:Connect(function() tween(MinBtn, {TextColor3 = Theme.TextMuted}, 0.15) end)
 
--- Mobile open button (floating)
-local MobileOpenBtn
-if IsMobile then
-    MobileOpenBtn = Instance.new("TextButton")
-    MobileOpenBtn.Size = UDim2.new(0, 48, 0, 48)
-    MobileOpenBtn.Position = UDim2.new(1, -60, 1, -60)
-    MobileOpenBtn.BackgroundColor3 = Theme.Accent
-    MobileOpenBtn.Text = "B"
-    MobileOpenBtn.TextColor3 = Theme.Text
-    MobileOpenBtn.Font = Theme.FontBold
-    MobileOpenBtn.TextSize = 20
-    MobileOpenBtn.BorderSizePixel = 0
-    MobileOpenBtn.Visible = false
-    addCorner(MobileOpenBtn, UDim.new(1, 0))
-    addStroke(MobileOpenBtn, Theme.AccentDim, 2)
-    MobileOpenBtn.Parent = ScreenGui
+-- mobile toggle button
+local MobileToggle = Instance.new("TextButton")
+MobileToggle.Size = UDim2.new(0, 44, 0, 44)
+MobileToggle.Position = UDim2.new(1, -54, 1, -54)
+MobileToggle.BackgroundColor3 = Theme.Accent
+MobileToggle.BackgroundTransparency = 0.1
+MobileToggle.Text = "S"
+MobileToggle.TextColor3 = Theme.Text
+MobileToggle.Font = Theme.FontBold
+MobileToggle.TextSize = 18
+MobileToggle.BorderSizePixel = 0
+MobileToggle.Visible = false
+MobileToggle.ZIndex = 50
+addCorner(MobileToggle, UDim.new(1, 0))
+addStroke(MobileToggle, Theme.AccentDim, 2)
+MobileToggle.Parent = ScreenGui
 
-    MobileOpenBtn.MouseButton1Click:Connect(function()
-        MainFrame.Visible = true
-        MobileOpenBtn.Visible = false
-        tween(MainFrame, {
-            Size = UDim2.new(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT)
-        }, 0.3)
-    end)
-end
+MobileToggle.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    MobileToggle.Visible = false
+    minimized = false
+    tween(MainFrame, {Size = UDim2.new(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT)}, 0.3)
+end)
 
 MinBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
     if minimized then
-        tween(MainFrame, {
-            Size = UDim2.new(0, WINDOW_WIDTH, 0, TOPBAR_HEIGHT)
-        }, 0.25)
-        if MobileOpenBtn then
+        tween(MainFrame, {Size = UDim2.new(0, WINDOW_WIDTH, 0, TOPBAR_HEIGHT)}, 0.25)
+        if IsMobile then
             task.delay(0.3, function()
                 MainFrame.Visible = false
-                MobileOpenBtn.Visible = true
+                MobileToggle.Visible = true
             end)
         end
     else
-        tween(MainFrame, {
-            Size = UDim2.new(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT)
-        }, 0.25)
+        tween(MainFrame, {Size = UDim2.new(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT)}, 0.25)
     end
 end)
 
 --------------------------------------------------------------------------------
--- SECTION 11: SIDEBAR (TABS)
+-- SIDEBAR
 --------------------------------------------------------------------------------
 
 local Sidebar = Instance.new("Frame")
@@ -844,55 +854,43 @@ Sidebar.BackgroundColor3 = Theme.Surface
 Sidebar.BorderSizePixel = 0
 Sidebar.Parent = MainFrame
 
-local sidebarRight = Instance.new("Frame")
-sidebarRight.Size = UDim2.new(0, 1, 1, 0)
-sidebarRight.Position = UDim2.new(1, -1, 0, 0)
-sidebarRight.BackgroundColor3 = Theme.Border
-sidebarRight.BorderSizePixel = 0
-sidebarRight.Parent = Sidebar
+local sidebarLine = Instance.new("Frame")
+sidebarLine.Size = UDim2.new(0, 1, 1, 0)
+sidebarLine.Position = UDim2.new(1, -1, 0, 0)
+sidebarLine.BackgroundColor3 = Theme.Border
+sidebarLine.BorderSizePixel = 0
+sidebarLine.Parent = Sidebar
 
 local sidebarLayout = Instance.new("UIListLayout")
 sidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
 sidebarLayout.Padding = UDim.new(0, 2)
 sidebarLayout.Parent = Sidebar
 
-local sidebarPad = Instance.new("UIPadding")
-sidebarPad.PaddingTop = UDim.new(0, 8)
-sidebarPad.PaddingLeft = UDim.new(0, 6)
-sidebarPad.PaddingRight = UDim.new(0, 6)
-sidebarPad.Parent = Sidebar
+addPadding(Sidebar, 8, 8, 6, 6)
 
 local ActiveTab = "Scripts"
 local TabButtons = {}
 local TabPanels = {}
 
 local TabDefs = {
-    {name = "Scripts",  icon = ">>", order = 1},
-    {name = "Updates",  icon = "~",  order = 2},
-    {name = "Settings", icon = "*",  order = 3},
-    {name = "Credits",  icon = "@",  order = 4},
+    {name = "Scripts",   icon = ">", order = 1},
+    {name = "Changelog", icon = "~", order = 2},
+    {name = "Settings",  icon = "*", order = 3},
+    {name = "Theme",     icon = "#", order = 4},
 }
 
 local function switchTab(tabName)
     ActiveTab = tabName
     for name, btn in pairs(TabButtons) do
-        local isActive = name == tabName
+        local active = name == tabName
         tween(btn, {
-            BackgroundColor3 = isActive and Theme.AccentDim or Theme.Transparent,
-            BackgroundTransparency = isActive and 0.5 or 1,
+            BackgroundColor3 = active and Theme.AccentDim or Color3.fromRGB(0, 0, 0),
+            BackgroundTransparency = active and 0.5 or 1,
         }, 0.2)
-        local label = btn:FindFirstChild("Label")
-        if label then
-            tween(label, {
-                TextColor3 = isActive and Theme.Text or Theme.TextMuted
-            }, 0.2)
-        end
-        local indicator = btn:FindFirstChild("Indicator")
-        if indicator then
-            tween(indicator, {
-                BackgroundTransparency = isActive and 0 or 1
-            }, 0.2)
-        end
+        local l = btn:FindFirstChild("Label")
+        if l then tween(l, {TextColor3 = active and Theme.Text or Theme.TextMuted}, 0.2) end
+        local ind = btn:FindFirstChild("Indicator")
+        if ind then tween(ind, {BackgroundTransparency = active and 0 or 1}, 0.2) end
     end
     for name, panel in pairs(TabPanels) do
         panel.Visible = name == tabName
@@ -902,16 +900,16 @@ end
 for _, def in ipairs(TabDefs) do
     local btn = Instance.new("TextButton")
     btn.Name = "Tab_" .. def.name
-    btn.Size = UDim2.new(1, 0, 0, 30)
+    btn.Size = UDim2.new(1, 0, 0, 28)
     btn.BackgroundColor3 = Theme.AccentDim
     btn.BackgroundTransparency = def.name == "Scripts" and 0.5 or 1
     btn.BorderSizePixel = 0
     btn.Text = ""
     btn.LayoutOrder = def.order
+    btn.AutoButtonColor = false
     addCorner(btn, Theme.CornerRadius)
     btn.Parent = Sidebar
 
-    -- Accent indicator
     local indicator = Instance.new("Frame")
     indicator.Name = "Indicator"
     indicator.Size = UDim2.new(0, 3, 0.6, 0)
@@ -922,21 +920,21 @@ for _, def in ipairs(TabDefs) do
     addCorner(indicator, UDim.new(0, 2))
     indicator.Parent = btn
 
-    local iconLabel = Instance.new("TextLabel")
-    iconLabel.Size = UDim2.new(0, 20, 1, 0)
-    iconLabel.Position = UDim2.new(0, 8, 0, 0)
-    iconLabel.BackgroundTransparency = 1
-    iconLabel.Text = def.icon
-    iconLabel.TextColor3 = Theme.Accent
-    iconLabel.Font = Theme.Font
-    iconLabel.TextSize = FONT_SIZE_SMALL
-    iconLabel.TextXAlignment = Enum.TextXAlignment.Left
-    iconLabel.Parent = btn
+    local icon = Instance.new("TextLabel")
+    icon.Size = UDim2.new(0, 16, 1, 0)
+    icon.Position = UDim2.new(0, 8, 0, 0)
+    icon.BackgroundTransparency = 1
+    icon.Text = def.icon
+    icon.TextColor3 = Theme.Accent
+    icon.Font = Theme.Font
+    icon.TextSize = FONT_SIZE_SMALL
+    icon.TextXAlignment = Enum.TextXAlignment.Left
+    icon.Parent = btn
 
     local label = Instance.new("TextLabel")
     label.Name = "Label"
-    label.Size = UDim2.new(1, -32, 1, 0)
-    label.Position = UDim2.new(0, 30, 0, 0)
+    label.Size = UDim2.new(1, -28, 1, 0)
+    label.Position = UDim2.new(0, 26, 0, 0)
     label.BackgroundTransparency = 1
     label.Text = def.name
     label.TextColor3 = def.name == "Scripts" and Theme.Text or Theme.TextMuted
@@ -946,24 +944,18 @@ for _, def in ipairs(TabDefs) do
     label.Parent = btn
 
     btn.MouseEnter:Connect(function()
-        if ActiveTab ~= def.name then
-            tween(btn, {BackgroundTransparency = 0.7}, 0.15)
-        end
+        if ActiveTab ~= def.name then tween(btn, {BackgroundTransparency = 0.7}, 0.15) end
     end)
     btn.MouseLeave:Connect(function()
-        if ActiveTab ~= def.name then
-            tween(btn, {BackgroundTransparency = 1}, 0.15)
-        end
+        if ActiveTab ~= def.name then tween(btn, {BackgroundTransparency = 1}, 0.15) end
     end)
-    btn.MouseButton1Click:Connect(function()
-        switchTab(def.name)
-    end)
+    btn.MouseButton1Click:Connect(function() switchTab(def.name) end)
 
     TabButtons[def.name] = btn
 end
 
 --------------------------------------------------------------------------------
--- SECTION 12: CONTENT AREA
+-- CONTENT AREA
 --------------------------------------------------------------------------------
 
 local ContentArea = Instance.new("Frame")
@@ -976,7 +968,7 @@ ContentArea.ClipsDescendants = true
 ContentArea.Parent = MainFrame
 
 --------------------------------------------------------------------------------
--- SECTION 13: SCRIPTS TAB
+-- SCRIPTS TAB
 --------------------------------------------------------------------------------
 
 local ScriptsPanel = Instance.new("Frame")
@@ -986,7 +978,7 @@ ScriptsPanel.BackgroundTransparency = 1
 ScriptsPanel.Parent = ContentArea
 TabPanels["Scripts"] = ScriptsPanel
 
--- Search bar
+-- search
 local SearchContainer = Instance.new("Frame")
 SearchContainer.Size = UDim2.new(1, -16, 0, SEARCHBAR_HEIGHT)
 SearchContainer.Position = UDim2.new(0, 8, 0, 8)
@@ -998,7 +990,6 @@ SearchContainer.Parent = ScriptsPanel
 
 local SearchIcon = Instance.new("TextLabel")
 SearchIcon.Size = UDim2.new(0, 28, 1, 0)
-SearchIcon.Position = UDim2.new(0, 0, 0, 0)
 SearchIcon.BackgroundTransparency = 1
 SearchIcon.Text = " /"
 SearchIcon.TextColor3 = Theme.TextDim
@@ -1008,12 +999,11 @@ SearchIcon.TextXAlignment = Enum.TextXAlignment.Center
 SearchIcon.Parent = SearchContainer
 
 local SearchBox = Instance.new("TextBox")
-SearchBox.Name = "SearchBox"
 SearchBox.Size = UDim2.new(1, -36, 1, 0)
 SearchBox.Position = UDim2.new(0, 28, 0, 0)
 SearchBox.BackgroundTransparency = 1
 SearchBox.Text = ""
-SearchBox.PlaceholderText = "Search scripts..."
+SearchBox.PlaceholderText = "search scripts..."
 SearchBox.PlaceholderColor3 = Theme.TextDim
 SearchBox.TextColor3 = Theme.Text
 SearchBox.Font = Theme.Font
@@ -1024,18 +1014,17 @@ SearchBox.Parent = SearchContainer
 
 SearchBox.Focused:Connect(function()
     tween(SearchContainer, {BackgroundColor3 = Theme.SurfaceActive}, 0.15)
-    local stroke = SearchContainer:FindFirstChildWhichIsA("UIStroke")
-    if stroke then tween(stroke, {Color = Theme.Accent}, 0.15) end
+    local s = SearchContainer:FindFirstChildWhichIsA("UIStroke")
+    if s then tween(s, {Color = Theme.Accent}, 0.15) end
 end)
 SearchBox.FocusLost:Connect(function()
     tween(SearchContainer, {BackgroundColor3 = Theme.Surface}, 0.15)
-    local stroke = SearchContainer:FindFirstChildWhichIsA("UIStroke")
-    if stroke then tween(stroke, {Color = Theme.Border}, 0.15) end
+    local s = SearchContainer:FindFirstChildWhichIsA("UIStroke")
+    if s then tween(s, {Color = Theme.Border}, 0.15) end
 end)
 
--- Category filter bar
+-- categories
 local CategoryBar = Instance.new("ScrollingFrame")
-CategoryBar.Name = "CategoryBar"
 CategoryBar.Size = UDim2.new(1, -16, 0, 22)
 CategoryBar.Position = UDim2.new(0, 8, 0, SEARCHBAR_HEIGHT + 14)
 CategoryBar.BackgroundTransparency = 1
@@ -1055,60 +1044,50 @@ local ActiveCategory = "All"
 local CategoryButtons = {}
 
 local function buildCategoryButtons(categories)
-    for _, child in ipairs(CategoryBar:GetChildren()) do
-        if child:IsA("TextButton") then child:Destroy() end
+    for _, c in ipairs(CategoryBar:GetChildren()) do
+        if c:IsA("TextButton") then c:Destroy() end
     end
     CategoryButtons = {}
-
     local allCats = {"All"}
     local seen = {All = true}
     for _, cat in ipairs(categories) do
-        if not seen[cat] then
-            seen[cat] = true
-            table.insert(allCats, cat)
-        end
+        if not seen[cat] then seen[cat] = true; table.insert(allCats, cat) end
     end
-
-    local totalWidth = 0
+    local totalW = 0
     for i, cat in ipairs(allCats) do
-        local catBtn = Instance.new("TextButton")
-        catBtn.Name = "Cat_" .. cat
-        catBtn.Size = UDim2.new(0, #cat * 7 + 16, 0, 20)
-        catBtn.BackgroundColor3 = cat == ActiveCategory and Theme.Accent or Theme.Surface
-        catBtn.BackgroundTransparency = cat == ActiveCategory and 0.3 or 0.2
-        catBtn.BorderSizePixel = 0
-        catBtn.Text = cat
-        catBtn.TextColor3 = cat == ActiveCategory and Theme.Text or Theme.TextMuted
-        catBtn.Font = Theme.Font
-        catBtn.TextSize = FONT_SIZE_SMALL - 1
-        catBtn.LayoutOrder = i
-        addCorner(catBtn, UDim.new(0, 3))
-        catBtn.Parent = CategoryBar
-
-        totalWidth = totalWidth + catBtn.Size.X.Offset + 4
-
-        catBtn.MouseButton1Click:Connect(function()
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.new(0, #cat * 7 + 16, 0, 20)
+        b.BackgroundColor3 = cat == ActiveCategory and Theme.Accent or Theme.Surface
+        b.BackgroundTransparency = cat == ActiveCategory and 0.3 or 0.2
+        b.BorderSizePixel = 0
+        b.Text = cat
+        b.TextColor3 = cat == ActiveCategory and Theme.Text or Theme.TextMuted
+        b.Font = Theme.Font
+        b.TextSize = FONT_SIZE_SMALL - 1
+        b.LayoutOrder = i
+        b.AutoButtonColor = false
+        addCorner(b, UDim.new(0, 3))
+        b.Parent = CategoryBar
+        totalW = totalW + b.Size.X.Offset + 4
+        b.MouseButton1Click:Connect(function()
             ActiveCategory = cat
-            for cName, cBtn in pairs(CategoryButtons) do
-                local isActive = cName == cat
-                tween(cBtn, {
-                    BackgroundColor3 = isActive and Theme.Accent or Theme.Surface,
-                    BackgroundTransparency = isActive and 0.3 or 0.2,
-                    TextColor3 = isActive and Theme.Text or Theme.TextMuted,
+            for cn, cb in pairs(CategoryButtons) do
+                local a = cn == cat
+                tween(cb, {
+                    BackgroundColor3 = a and Theme.Accent or Theme.Surface,
+                    BackgroundTransparency = a and 0.3 or 0.2,
+                    TextColor3 = a and Theme.Text or Theme.TextMuted,
                 }, 0.15)
             end
-            -- Trigger filter
             filterScripts()
         end)
-
-        CategoryButtons[cat] = catBtn
+        CategoryButtons[cat] = b
     end
-    CategoryBar.CanvasSize = UDim2.new(0, totalWidth, 0, 22)
+    CategoryBar.CanvasSize = UDim2.new(0, totalW, 0, 22)
 end
 
--- Script list
+-- script list
 local ScriptListFrame = Instance.new("ScrollingFrame")
-ScriptListFrame.Name = "ScriptList"
 ScriptListFrame.Size = UDim2.new(1, -16, 1, -(SEARCHBAR_HEIGHT + 50))
 ScriptListFrame.Position = UDim2.new(0, 8, 0, SEARCHBAR_HEIGHT + 40)
 ScriptListFrame.BackgroundTransparency = 1
@@ -1124,21 +1103,105 @@ scriptListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 scriptListLayout.Padding = UDim.new(0, 4)
 scriptListLayout.Parent = ScriptListFrame
 
--- Loading label
-local LoadingLabel = Instance.new("TextLabel")
-LoadingLabel.Name = "Loading"
-LoadingLabel.Size = UDim2.new(1, 0, 0, 60)
-LoadingLabel.BackgroundTransparency = 1
-LoadingLabel.Text = "Loading scripts..."
-LoadingLabel.TextColor3 = Theme.TextDim
-LoadingLabel.Font = Theme.Font
-LoadingLabel.TextSize = FONT_SIZE_NORMAL
-LoadingLabel.Parent = ScriptListFrame
+local EmptyLabel = Instance.new("TextLabel")
+EmptyLabel.Size = UDim2.new(1, 0, 0, 60)
+EmptyLabel.BackgroundTransparency = 1
+EmptyLabel.Text = "loading scripts..."
+EmptyLabel.TextColor3 = Theme.TextDim
+EmptyLabel.Font = Theme.Font
+EmptyLabel.TextSize = FONT_SIZE_NORMAL
+EmptyLabel.Parent = ScriptListFrame
 
--- Script card builder
+-- config overlay
+local ConfigOverlay = Instance.new("Frame")
+ConfigOverlay.Size = UDim2.new(1, 0, 1, 0)
+ConfigOverlay.BackgroundColor3 = Theme.Background
+ConfigOverlay.BackgroundTransparency = 0.3
+ConfigOverlay.Visible = false
+ConfigOverlay.ZIndex = 10
+ConfigOverlay.Parent = ContentArea
+
+local ConfigPanel = Instance.new("Frame")
+ConfigPanel.Size = UDim2.new(0, 280, 0, 260)
+ConfigPanel.Position = UDim2.new(0.5, -140, 0.5, -130)
+ConfigPanel.BackgroundColor3 = Theme.Panel
+ConfigPanel.BorderSizePixel = 0
+ConfigPanel.ZIndex = 11
+addCorner(ConfigPanel, Theme.CornerRadiusLg)
+addStroke(ConfigPanel, Theme.Accent, 1)
+ConfigPanel.Parent = ConfigOverlay
+
+local cfgTitle = Instance.new("TextLabel")
+cfgTitle.Size = UDim2.new(1, -40, 0, 28)
+cfgTitle.Position = UDim2.new(0, 12, 0, 6)
+cfgTitle.BackgroundTransparency = 1
+cfgTitle.Text = "Config"
+cfgTitle.TextColor3 = Theme.Text
+cfgTitle.Font = Theme.FontBold
+cfgTitle.TextSize = FONT_SIZE_TITLE
+cfgTitle.TextXAlignment = Enum.TextXAlignment.Left
+cfgTitle.ZIndex = 12
+cfgTitle.Parent = ConfigPanel
+
+local cfgClose = Instance.new("TextButton")
+cfgClose.Size = UDim2.new(0, 26, 0, 26)
+cfgClose.Position = UDim2.new(1, -30, 0, 4)
+cfgClose.BackgroundTransparency = 1
+cfgClose.Text = "x"
+cfgClose.TextColor3 = Theme.TextMuted
+cfgClose.Font = Theme.Font
+cfgClose.TextSize = 14
+cfgClose.ZIndex = 12
+cfgClose.Parent = ConfigPanel
+cfgClose.MouseButton1Click:Connect(function() ConfigOverlay.Visible = false end)
+
+local cfgScroll = Instance.new("ScrollingFrame")
+cfgScroll.Size = UDim2.new(1, -16, 1, -40)
+cfgScroll.Position = UDim2.new(0, 8, 0, 36)
+cfgScroll.BackgroundTransparency = 1
+cfgScroll.BorderSizePixel = 0
+cfgScroll.ScrollBarThickness = 2
+cfgScroll.ScrollBarImageColor3 = Theme.Accent
+cfgScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+cfgScroll.ZIndex = 12
+cfgScroll.Parent = ConfigPanel
+
+local cfgLayout = Instance.new("UIListLayout")
+cfgLayout.Padding = UDim.new(0, 3)
+cfgLayout.SortOrder = Enum.SortOrder.LayoutOrder
+cfgLayout.Parent = cfgScroll
+
+local function showConfigPanel(name, config)
+    cfgTitle.Text = name
+    for _, c in ipairs(cfgScroll:GetChildren()) do
+        if c:IsA("TextLabel") then c:Destroy() end
+    end
+    local ord = 0
+    for k, v in pairs(config) do
+        ord = ord + 1
+        local f = Instance.new("TextLabel")
+        f.Size = UDim2.new(1, 0, 0, 16)
+        f.BackgroundTransparency = 1
+        f.RichText = true
+        local val = type(v) == "table" and HttpService:JSONEncode(v) or tostring(v)
+        f.Text = string.format('<font color="#%s">%s:</font> <font color="#%s">%s</font>',
+            "6666780", k, "C8C8D4", val)
+        f.TextColor3 = Theme.Text
+        f.Font = Theme.Font
+        f.TextSize = FONT_SIZE_SMALL
+        f.TextXAlignment = Enum.TextXAlignment.Left
+        f.LayoutOrder = ord
+        f.ZIndex = 12
+        f.Parent = cfgScroll
+    end
+    ConfigOverlay.Visible = true
+end
+
+-- card builder
 local SelectedCard = nil
+local CardInstances = {}
 
-local function createScriptCard(scriptData, index)
+local function createScriptCard(scriptData, idx)
     local card = Instance.new("TextButton")
     card.Name = "Card_" .. scriptData.folder
     card.Size = UDim2.new(1, 0, 0, CARD_HEIGHT)
@@ -1146,11 +1209,10 @@ local function createScriptCard(scriptData, index)
     card.BorderSizePixel = 0
     card.Text = ""
     card.AutoButtonColor = false
-    card.LayoutOrder = index
+    card.LayoutOrder = idx
     addCorner(card, Theme.CornerRadius)
     addStroke(card, Theme.Border, 1)
 
-    -- Left accent bar (hidden by default)
     local accentBar = Instance.new("Frame")
     accentBar.Name = "AccentBar"
     accentBar.Size = UDim2.new(0, 3, 0.8, 0)
@@ -1161,82 +1223,77 @@ local function createScriptCard(scriptData, index)
     addCorner(accentBar, UDim.new(0, 2))
     accentBar.Parent = card
 
-    -- Name
-    local nameLabel = Instance.new("TextLabel")
-    nameLabel.Size = UDim2.new(0.6, -10, 0, 18)
-    nameLabel.Position = UDim2.new(0, 10, 0, 6)
-    nameLabel.BackgroundTransparency = 1
-    nameLabel.Text = scriptData.name
-    nameLabel.TextColor3 = Theme.Text
-    nameLabel.Font = Theme.FontBold
-    nameLabel.TextSize = FONT_SIZE_TITLE
-    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-    nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
-    nameLabel.Parent = card
+    local nameL = Instance.new("TextLabel")
+    nameL.Size = UDim2.new(0.55, -10, 0, 18)
+    nameL.Position = UDim2.new(0, 10, 0, 6)
+    nameL.BackgroundTransparency = 1
+    nameL.Text = scriptData.name
+    nameL.TextColor3 = Theme.Text
+    nameL.Font = Theme.FontBold
+    nameL.TextSize = FONT_SIZE_TITLE
+    nameL.TextXAlignment = Enum.TextXAlignment.Left
+    nameL.TextTruncate = Enum.TextTruncate.AtEnd
+    nameL.Parent = card
 
-    -- Description
-    local descLabel = Instance.new("TextLabel")
-    descLabel.Size = UDim2.new(0.75, -10, 0, 14)
-    descLabel.Position = UDim2.new(0, 10, 0, 26)
-    descLabel.BackgroundTransparency = 1
-    descLabel.Text = scriptData.description
-    descLabel.TextColor3 = Theme.TextMuted
-    descLabel.Font = Theme.Font
-    descLabel.TextSize = FONT_SIZE_SMALL
-    descLabel.TextXAlignment = Enum.TextXAlignment.Left
-    descLabel.TextTruncate = Enum.TextTruncate.AtEnd
-    descLabel.Parent = card
+    local descL = Instance.new("TextLabel")
+    descL.Size = UDim2.new(0.7, -10, 0, 14)
+    descL.Position = UDim2.new(0, 10, 0, 26)
+    descL.BackgroundTransparency = 1
+    descL.Text = scriptData.description
+    descL.TextColor3 = Theme.TextMuted
+    descL.Font = Theme.Font
+    descL.TextSize = FONT_SIZE_SMALL
+    descL.TextXAlignment = Enum.TextXAlignment.Left
+    descL.TextTruncate = Enum.TextTruncate.AtEnd
+    descL.Parent = card
 
-    -- Tags row
+    -- tags
     local tagX = 10
     if scriptData.tags and #scriptData.tags > 0 then
         for _, tag in ipairs(scriptData.tags) do
-            if tagX > WINDOW_WIDTH * 0.5 then break end
-            local tagLabel = Instance.new("TextLabel")
-            local tagWidth = #tag * 6 + 12
-            tagLabel.Size = UDim2.new(0, tagWidth, 0, 14)
-            tagLabel.Position = UDim2.new(0, tagX, 0, 44)
-            tagLabel.BackgroundColor3 = Theme.AccentDim
-            tagLabel.BackgroundTransparency = 0.5
-            tagLabel.BorderSizePixel = 0
-            tagLabel.Text = tag
-            tagLabel.TextColor3 = Theme.Accent
-            tagLabel.Font = Theme.Font
-            tagLabel.TextSize = FONT_SIZE_SMALL - 2
-            addCorner(tagLabel, UDim.new(0, 3))
-            tagLabel.Parent = card
-            tagX = tagX + tagWidth + 4
+            if tagX > WINDOW_WIDTH * 0.45 then break end
+            local tw = #tag * 6 + 12
+            local tl = Instance.new("TextLabel")
+            tl.Size = UDim2.new(0, tw, 0, 14)
+            tl.Position = UDim2.new(0, tagX, 0, 44)
+            tl.BackgroundColor3 = Theme.AccentDim
+            tl.BackgroundTransparency = 0.5
+            tl.BorderSizePixel = 0
+            tl.Text = tag
+            tl.TextColor3 = Theme.Accent
+            tl.Font = Theme.Font
+            tl.TextSize = FONT_SIZE_SMALL - 2
+            addCorner(tl, UDim.new(0, 3))
+            tl.Parent = card
+            tagX = tagX + tw + 4
         end
     end
 
-    -- Version / update
-    if scriptData.version or scriptData.lastUpdate then
-        local metaText = ""
-        if scriptData.version then metaText = "v" .. scriptData.version end
+    -- meta
+    if scriptData.version or (scriptData.lastUpdate and scriptData.lastUpdate ~= "") then
+        local mt = ""
+        if scriptData.version then mt = "v" .. scriptData.version end
         if scriptData.lastUpdate and scriptData.lastUpdate ~= "" then
-            metaText = metaText .. (metaText ~= "" and " · " or "") .. scriptData.lastUpdate
+            mt = mt .. (mt ~= "" and " | " or "") .. scriptData.lastUpdate
         end
-        local metaLabel = Instance.new("TextLabel")
-        metaLabel.Size = UDim2.new(0, 100, 0, 12)
-        metaLabel.Position = UDim2.new(0, tagX + 4, 0, 45)
-        metaLabel.BackgroundTransparency = 1
-        metaLabel.Text = metaText
-        metaLabel.TextColor3 = Theme.TextDim
-        metaLabel.Font = Theme.Font
-        metaLabel.TextSize = FONT_SIZE_SMALL - 2
-        metaLabel.TextXAlignment = Enum.TextXAlignment.Left
-        metaLabel.Parent = card
+        local ml = Instance.new("TextLabel")
+        ml.Size = UDim2.new(0, 100, 0, 12)
+        ml.Position = UDim2.new(0, tagX + 4, 0, 45)
+        ml.BackgroundTransparency = 1
+        ml.Text = mt
+        ml.TextColor3 = Theme.TextDim
+        ml.Font = Theme.Font
+        ml.TextSize = FONT_SIZE_SMALL - 2
+        ml.TextXAlignment = Enum.TextXAlignment.Left
+        ml.Parent = card
     end
 
-    -- Buttons container
-    local btnY = 8
-    local btnSpacing = 4
+    -- buttons
+    local bY = 8
 
-    -- Load button
     local loadBtn = Instance.new("TextButton")
-    loadBtn.Name = "LoadBtn"
-    loadBtn.Size = UDim2.new(0, 48, 0, 20)
-    loadBtn.Position = UDim2.new(1, -170, 0, btnY)
+    loadBtn.Size = UDim2.new(0, 44, 0, 20)
+    loadBtn.Position = UDim2.new(1, -162, 0, bY)
     loadBtn.BackgroundColor3 = Theme.Accent
     loadBtn.BackgroundTransparency = 0.15
     loadBtn.BorderSizePixel = 0
@@ -1248,51 +1305,38 @@ local function createScriptCard(scriptData, index)
     addCorner(loadBtn, UDim.new(0, 3))
     loadBtn.Parent = card
 
-    loadBtn.MouseEnter:Connect(function()
-        tween(loadBtn, {BackgroundTransparency = 0}, 0.12)
-    end)
-    loadBtn.MouseLeave:Connect(function()
-        tween(loadBtn, {BackgroundTransparency = 0.15}, 0.12)
-    end)
+    loadBtn.MouseEnter:Connect(function() tween(loadBtn, {BackgroundTransparency = 0}, 0.12) end)
+    loadBtn.MouseLeave:Connect(function() tween(loadBtn, {BackgroundTransparency = 0.15}, 0.12) end)
     loadBtn.MouseButton1Click:Connect(function()
-        showToast("Loading " .. scriptData.name .. "...", "warning", 2)
+        showToast("loading " .. scriptData.name .. "...", "warning", 2)
         task.spawn(function()
-            -- Check cache first
             local code = CacheManager.getScript(scriptData.folder)
             if not code or Settings.AutoUpdate then
                 code = RepoFetcher.fetchScriptCode(scriptData.folder, scriptData.entrypoint)
-                if code then
-                    CacheManager.cacheScript(scriptData.folder, code)
-                end
+                if code then CacheManager.cacheScript(scriptData.folder, code) end
             end
-
             if not code then
-                showToast("Failed to fetch " .. scriptData.name, "error")
+                showToast("failed to fetch " .. scriptData.name, "error")
                 return
             end
-
-            local fn, compileErr = loadstring(code)
+            local fn, err = loadstring(code)
             if not fn then
-                showToast("Compile error: " .. tostring(compileErr):sub(1, 80), "error", 5)
+                showToast("compile error: " .. tostring(err):sub(1, 80), "error", 5)
                 return
             end
-
-            local success, runErr = pcall(fn)
-            if success then
-                showToast(scriptData.name .. " loaded!", "success")
+            local ok, runErr = pcall(fn)
+            if ok then
+                showToast(scriptData.name .. " loaded", "success")
             else
-                showToast("Runtime error: " .. tostring(runErr):sub(1, 80), "error", 5)
+                showToast("runtime error: " .. tostring(runErr):sub(1, 80), "error", 5)
             end
         end)
     end)
 
-    -- Copy URL button
     local copyBtn = Instance.new("TextButton")
-    copyBtn.Name = "CopyBtn"
-    copyBtn.Size = UDim2.new(0, 54, 0, 20)
-    copyBtn.Position = UDim2.new(1, -118, 0, btnY)
+    copyBtn.Size = UDim2.new(0, 50, 0, 20)
+    copyBtn.Position = UDim2.new(1, -114, 0, bY)
     copyBtn.BackgroundColor3 = Theme.Surface
-    copyBtn.BackgroundTransparency = 0
     copyBtn.BorderSizePixel = 0
     copyBtn.Text = "Copy"
     copyBtn.TextColor3 = Theme.TextMuted
@@ -1303,79 +1347,65 @@ local function createScriptCard(scriptData, index)
     addStroke(copyBtn, Theme.Border, 1)
     copyBtn.Parent = card
 
-    copyBtn.MouseEnter:Connect(function()
-        tween(copyBtn, {BackgroundColor3 = Theme.SurfaceHover}, 0.12)
-    end)
-    copyBtn.MouseLeave:Connect(function()
-        tween(copyBtn, {BackgroundColor3 = Theme.Surface}, 0.12)
-    end)
+    copyBtn.MouseEnter:Connect(function() tween(copyBtn, {BackgroundColor3 = Theme.SurfaceHover}, 0.12) end)
+    copyBtn.MouseLeave:Connect(function() tween(copyBtn, {BackgroundColor3 = Theme.Surface}, 0.12) end)
     copyBtn.MouseButton1Click:Connect(function()
         local rawUrl = RAW_BASE .. "/" .. SCRIPTS_PATH .. "/" .. scriptData.folder .. "/" .. (scriptData.entrypoint or "script.lua")
         if setclipboard then
             setclipboard(rawUrl)
-            showToast("URL copied!", "success", 2)
+            showToast("url copied", "success", 2)
         elseif toclipboard then
             toclipboard(rawUrl)
-            showToast("URL copied!", "success", 2)
+            showToast("url copied", "success", 2)
         else
-            showToast("Clipboard not supported", "warning", 2)
+            showToast("clipboard not supported", "warning", 2)
         end
     end)
 
-    -- Config button
-    local configBtn = Instance.new("TextButton")
-    configBtn.Name = "ConfigBtn"
-    configBtn.Size = UDim2.new(0, 54, 0, 20)
-    configBtn.Position = UDim2.new(1, -60, 0, btnY)
-    configBtn.BackgroundColor3 = Theme.Surface
-    configBtn.BackgroundTransparency = 0
-    configBtn.BorderSizePixel = 0
-    configBtn.Text = "Config"
-    configBtn.TextColor3 = Theme.TextMuted
-    configBtn.Font = Theme.Font
-    configBtn.TextSize = FONT_SIZE_SMALL
-    configBtn.AutoButtonColor = false
-    addCorner(configBtn, UDim.new(0, 3))
-    addStroke(configBtn, Theme.Border, 1)
-    configBtn.Parent = card
+    local cfgBtn = Instance.new("TextButton")
+    cfgBtn.Size = UDim2.new(0, 54, 0, 20)
+    cfgBtn.Position = UDim2.new(1, -60, 0, bY)
+    cfgBtn.BackgroundColor3 = Theme.Surface
+    cfgBtn.BorderSizePixel = 0
+    cfgBtn.Text = "Config"
+    cfgBtn.TextColor3 = Theme.TextMuted
+    cfgBtn.Font = Theme.Font
+    cfgBtn.TextSize = FONT_SIZE_SMALL
+    cfgBtn.AutoButtonColor = false
+    addCorner(cfgBtn, UDim.new(0, 3))
+    addStroke(cfgBtn, Theme.Border, 1)
+    cfgBtn.Parent = card
 
-    configBtn.MouseEnter:Connect(function()
-        tween(configBtn, {BackgroundColor3 = Theme.SurfaceHover}, 0.12)
-    end)
-    configBtn.MouseLeave:Connect(function()
-        tween(configBtn, {BackgroundColor3 = Theme.Surface}, 0.12)
-    end)
-    configBtn.MouseButton1Click:Connect(function()
-        -- Lazy-load config
+    cfgBtn.MouseEnter:Connect(function() tween(cfgBtn, {BackgroundColor3 = Theme.SurfaceHover}, 0.12) end)
+    cfgBtn.MouseLeave:Connect(function() tween(cfgBtn, {BackgroundColor3 = Theme.Surface}, 0.12) end)
+    cfgBtn.MouseButton1Click:Connect(function()
         task.spawn(function()
-            local config = CacheManager.getConfig(scriptData.folder)
-            if not config then
-                config = RepoFetcher.fetchConfig(scriptData.folder)
-                if config then
-                    CacheManager.cacheConfig(scriptData.folder, config)
-                end
+            local cfg = CacheManager.getConfig(scriptData.folder)
+            if not cfg then
+                cfg = RepoFetcher.fetchConfig(scriptData.folder)
+                if cfg then CacheManager.cacheConfig(scriptData.folder, cfg) end
             end
-            if config then
-                showConfigPanel(scriptData.name, config)
+            if cfg then
+                showConfigPanel(scriptData.name, cfg)
             else
-                showToast("No config found for " .. scriptData.name, "warning", 2)
+                showToast("no config for " .. scriptData.name, "warning", 2)
             end
         end)
     end)
 
-    -- Author line at bottom
-    local authorLabel = Instance.new("TextLabel")
-    authorLabel.Size = UDim2.new(0.4, 0, 0, 12)
-    authorLabel.Position = UDim2.new(1, -170, 1, -16)
-    authorLabel.BackgroundTransparency = 1
-    authorLabel.Text = "by " .. (scriptData.author or "Unknown")
-    authorLabel.TextColor3 = Theme.TextDim
-    authorLabel.Font = Theme.Font
-    authorLabel.TextSize = FONT_SIZE_SMALL - 2
-    authorLabel.TextXAlignment = Enum.TextXAlignment.Left
-    authorLabel.Parent = card
+    -- author
+    local authL = Instance.new("TextLabel")
+    authL.Size = UDim2.new(0.4, 0, 0, 12)
+    authL.Position = UDim2.new(1, -162, 1, -16)
+    authL.BackgroundTransparency = 1
+    authL.Text = "by " .. (scriptData.author or "Unknown")
+    authL.TextColor3 = Theme.TextDim
+    authL.Font = Theme.Font
+    authL.TextSize = FONT_SIZE_SMALL - 2
+    authL.TextXAlignment = Enum.TextXAlignment.Left
+    authL.Parent = card
 
-    -- Hover effects
+    -- hover
     card.MouseEnter:Connect(function()
         tween(card, {BackgroundColor3 = Theme.SurfaceHover}, 0.12)
         tween(accentBar, {BackgroundTransparency = 0.3}, 0.12)
@@ -1389,172 +1419,49 @@ local function createScriptCard(scriptData, index)
     card.MouseButton1Click:Connect(function()
         if SelectedCard and SelectedCard ~= card then
             tween(SelectedCard, {BackgroundColor3 = Theme.Surface}, 0.12)
-            local oldBar = SelectedCard:FindFirstChild("AccentBar")
-            if oldBar then tween(oldBar, {BackgroundTransparency = 1}, 0.12) end
-            local oldStroke = SelectedCard:FindFirstChildWhichIsA("UIStroke")
-            if oldStroke then tween(oldStroke, {Color = Theme.Border}, 0.12) end
+            local ob = SelectedCard:FindFirstChild("AccentBar")
+            if ob then tween(ob, {BackgroundTransparency = 1}, 0.12) end
+            local os = SelectedCard:FindFirstChildWhichIsA("UIStroke")
+            if os then tween(os, {Color = Theme.Border}, 0.12) end
         end
         SelectedCard = card
         tween(card, {BackgroundColor3 = Theme.SurfaceActive}, 0.12)
         tween(accentBar, {BackgroundTransparency = 0}, 0.12)
-        local stroke = card:FindFirstChildWhichIsA("UIStroke")
-        if stroke then tween(stroke, {Color = Theme.Accent}, 0.12) end
+        local st = card:FindFirstChildWhichIsA("UIStroke")
+        if st then tween(st, {Color = Theme.Accent}, 0.12) end
     end)
 
     return card
 end
 
--- Config panel overlay
-local ConfigOverlay = Instance.new("Frame")
-ConfigOverlay.Name = "ConfigOverlay"
-ConfigOverlay.Size = UDim2.new(1, 0, 1, 0)
-ConfigOverlay.BackgroundColor3 = Theme.Background
-ConfigOverlay.BackgroundTransparency = 0.3
-ConfigOverlay.BorderSizePixel = 0
-ConfigOverlay.Visible = false
-ConfigOverlay.ZIndex = 10
-ConfigOverlay.Parent = ContentArea
-
-local ConfigPanel = Instance.new("Frame")
-ConfigPanel.Name = "ConfigPanel"
-ConfigPanel.Size = UDim2.new(0, 300, 0, 280)
-ConfigPanel.Position = UDim2.new(0.5, -150, 0.5, -140)
-ConfigPanel.BackgroundColor3 = Theme.Panel
-ConfigPanel.BorderSizePixel = 0
-ConfigPanel.ZIndex = 11
-addCorner(ConfigPanel, Theme.CornerRadiusLg)
-addStroke(ConfigPanel, Theme.Accent, 1)
-ConfigPanel.Parent = ConfigOverlay
-
-local configTitle = Instance.new("TextLabel")
-configTitle.Name = "Title"
-configTitle.Size = UDim2.new(1, -40, 0, 30)
-configTitle.Position = UDim2.new(0, 12, 0, 8)
-configTitle.BackgroundTransparency = 1
-configTitle.Text = "Config"
-configTitle.TextColor3 = Theme.Text
-configTitle.Font = Theme.FontBold
-configTitle.TextSize = FONT_SIZE_TITLE
-configTitle.TextXAlignment = Enum.TextXAlignment.Left
-configTitle.ZIndex = 12
-configTitle.Parent = ConfigPanel
-
-local configClose = Instance.new("TextButton")
-configClose.Size = UDim2.new(0, 28, 0, 28)
-configClose.Position = UDim2.new(1, -32, 0, 4)
-configClose.BackgroundTransparency = 1
-configClose.Text = "×"
-configClose.TextColor3 = Theme.TextMuted
-configClose.Font = Theme.Font
-configClose.TextSize = 18
-configClose.ZIndex = 12
-configClose.Parent = ConfigPanel
-configClose.MouseButton1Click:Connect(function()
-    ConfigOverlay.Visible = false
-end)
-
-local configContent = Instance.new("ScrollingFrame")
-configContent.Name = "Content"
-configContent.Size = UDim2.new(1, -16, 1, -44)
-configContent.Position = UDim2.new(0, 8, 0, 40)
-configContent.BackgroundTransparency = 1
-configContent.BorderSizePixel = 0
-configContent.ScrollBarThickness = 2
-configContent.ScrollBarImageColor3 = Theme.Accent
-configContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
-configContent.ZIndex = 12
-configContent.Parent = ConfigPanel
-
-local configContentLayout = Instance.new("UIListLayout")
-configContentLayout.Padding = UDim.new(0, 4)
-configContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
-configContentLayout.Parent = configContent
-
-function showConfigPanel(scriptName, config)
-    configTitle.Text = scriptName .. " Config"
-    -- Clear old entries
-    for _, child in ipairs(configContent:GetChildren()) do
-        if child:IsA("TextLabel") then child:Destroy() end
-    end
-
-    local order = 0
-    local function addField(key, value)
-        order = order + 1
-        local field = Instance.new("TextLabel")
-        field.Size = UDim2.new(1, 0, 0, 18)
-        field.BackgroundTransparency = 1
-        field.RichText = true
-        field.Text = string.format(
-            '<font color="#%s">%s:</font> <font color="#%s">%s</font>',
-            "8888A0", tostring(key),
-            "DCDCE4", tostring(value)
-        )
-        field.TextColor3 = Theme.Text
-        field.Font = Theme.Font
-        field.TextSize = FONT_SIZE_SMALL
-        field.TextXAlignment = Enum.TextXAlignment.Left
-        field.LayoutOrder = order
-        field.ZIndex = 12
-        field.Parent = configContent
-    end
-
-    for key, value in pairs(config) do
-        if type(value) == "table" then
-            addField(key, HttpService:JSONEncode(value))
-        else
-            addField(key, value)
-        end
-    end
-
-    ConfigOverlay.Visible = true
-end
-
--- Filter function
-local CardInstances = {}
-
+-- filter
 function filterScripts()
-    local query = SearchBox.Text:lower()
-    local visibleCount = 0
-
-    for _, cardData in ipairs(CardInstances) do
-        local script = cardData.scriptData
-        local card = cardData.card
-
-        local matchesSearch = query == ""
-        if not matchesSearch then
-            if script.name:lower():find(query, 1, true) then
-                matchesSearch = true
-            elseif script.description:lower():find(query, 1, true) then
-                matchesSearch = true
+    local q = SearchBox.Text:lower()
+    local vis = 0
+    for _, cd in ipairs(CardInstances) do
+        local s = cd.scriptData
+        local match = q == ""
+        if not match then
+            if s.name:lower():find(q, 1, true) then match = true
+            elseif s.description:lower():find(q, 1, true) then match = true
             else
-                for _, tag in ipairs(script.tags or {}) do
-                    if tag:lower():find(query, 1, true) then
-                        matchesSearch = true
-                        break
-                    end
+                for _, t in ipairs(s.tags or {}) do
+                    if t:lower():find(q, 1, true) then match = true; break end
                 end
             end
         end
-
-        local matchesCategory = ActiveCategory == "All" or script.category == ActiveCategory
-
-        local visible = matchesSearch and matchesCategory
-        card.Visible = visible
-        if visible then visibleCount = visibleCount + 1 end
+        local catMatch = ActiveCategory == "All" or s.category == ActiveCategory
+        local show = match and catMatch
+        cd.card.Visible = show
+        if show then vis = vis + 1 end
     end
-
-    LoadingLabel.Visible = visibleCount == 0 and #CardInstances > 0
-    if visibleCount == 0 and #CardInstances > 0 then
-        LoadingLabel.Text = "No scripts match your search."
-    end
+    EmptyLabel.Visible = vis == 0 and #CardInstances > 0
+    if vis == 0 and #CardInstances > 0 then EmptyLabel.Text = "no scripts match." end
 end
 
--- Debounced search
 local searchDebounce = nil
 SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
-    if searchDebounce then
-        task.cancel(searchDebounce)
-    end
+    if searchDebounce then task.cancel(searchDebounce) end
     searchDebounce = task.delay(0.2, function()
         filterScripts()
         searchDebounce = nil
@@ -1562,91 +1469,92 @@ SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 --------------------------------------------------------------------------------
--- SECTION 14: UPDATES TAB
+-- CHANGELOG TAB
 --------------------------------------------------------------------------------
 
-local UpdatesPanel = Instance.new("Frame")
-UpdatesPanel.Name = "UpdatesPanel"
-UpdatesPanel.Size = UDim2.new(1, 0, 1, 0)
-UpdatesPanel.BackgroundTransparency = 1
-UpdatesPanel.Visible = false
-UpdatesPanel.Parent = ContentArea
-TabPanels["Updates"] = UpdatesPanel
+local ChangelogPanel = Instance.new("Frame")
+ChangelogPanel.Size = UDim2.new(1, 0, 1, 0)
+ChangelogPanel.BackgroundTransparency = 1
+ChangelogPanel.Visible = false
+ChangelogPanel.Parent = ContentArea
+TabPanels["Changelog"] = ChangelogPanel
 
-local updatesHeader = Instance.new("TextLabel")
-updatesHeader.Size = UDim2.new(1, -16, 0, 28)
-updatesHeader.Position = UDim2.new(0, 10, 0, 8)
-updatesHeader.BackgroundTransparency = 1
-updatesHeader.Text = "Changelog"
-updatesHeader.TextColor3 = Theme.Text
-updatesHeader.Font = Theme.FontBold
-updatesHeader.TextSize = FONT_SIZE_HEADER
-updatesHeader.TextXAlignment = Enum.TextXAlignment.Left
-updatesHeader.Parent = UpdatesPanel
+local clHeader = Instance.new("TextLabel")
+clHeader.Size = UDim2.new(1, -16, 0, 26)
+clHeader.Position = UDim2.new(0, 10, 0, 8)
+clHeader.BackgroundTransparency = 1
+clHeader.Text = "changelog"
+clHeader.TextColor3 = Theme.Text
+clHeader.Font = Theme.FontBold
+clHeader.TextSize = FONT_SIZE_HEADER
+clHeader.TextXAlignment = Enum.TextXAlignment.Left
+clHeader.Parent = ChangelogPanel
 
-local updatesScroll = Instance.new("ScrollingFrame")
-updatesScroll.Size = UDim2.new(1, -16, 1, -44)
-updatesScroll.Position = UDim2.new(0, 8, 0, 40)
-updatesScroll.BackgroundColor3 = Theme.Surface
-updatesScroll.BackgroundTransparency = 0.5
-updatesScroll.BorderSizePixel = 0
-updatesScroll.ScrollBarThickness = 3
-updatesScroll.ScrollBarImageColor3 = Theme.Accent
-updatesScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-addCorner(updatesScroll, Theme.CornerRadius)
-addStroke(updatesScroll, Theme.Border, 1)
-updatesScroll.Parent = UpdatesPanel
+local clScroll = Instance.new("ScrollingFrame")
+clScroll.Size = UDim2.new(1, -16, 1, -42)
+clScroll.Position = UDim2.new(0, 8, 0, 38)
+clScroll.BackgroundColor3 = Theme.Surface
+clScroll.BackgroundTransparency = 0.5
+clScroll.BorderSizePixel = 0
+clScroll.ScrollBarThickness = 3
+clScroll.ScrollBarImageColor3 = Theme.Accent
+clScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+addCorner(clScroll, Theme.CornerRadius)
+addStroke(clScroll, Theme.Border, 1)
+clScroll.Parent = ChangelogPanel
 
-local updatesText = Instance.new("TextLabel")
-updatesText.Name = "ChangelogText"
-updatesText.Size = UDim2.new(1, -16, 0, 0)
-updatesText.Position = UDim2.new(0, 8, 0, 8)
-updatesText.BackgroundTransparency = 1
-updatesText.Text = "Loading changelog..."
-updatesText.TextColor3 = Theme.TextMuted
-updatesText.Font = Theme.Font
-updatesText.TextSize = FONT_SIZE_SMALL
-updatesText.TextXAlignment = Enum.TextXAlignment.Left
-updatesText.TextYAlignment = Enum.TextYAlignment.Top
-updatesText.TextWrapped = true
-updatesText.AutomaticSize = Enum.AutomaticSize.Y
-updatesText.Parent = updatesScroll
+local clText = Instance.new("TextLabel")
+clText.Size = UDim2.new(1, -16, 0, 0)
+clText.Position = UDim2.new(0, 8, 0, 8)
+clText.BackgroundTransparency = 1
+clText.Text = "loading..."
+clText.TextColor3 = Theme.TextMuted
+clText.Font = Theme.Font
+clText.TextSize = FONT_SIZE_SMALL
+clText.TextXAlignment = Enum.TextXAlignment.Left
+clText.TextYAlignment = Enum.TextYAlignment.Top
+clText.TextWrapped = true
+clText.AutomaticSize = Enum.AutomaticSize.Y
+clText.Parent = clScroll
 
 --------------------------------------------------------------------------------
--- SECTION 15: SETTINGS TAB
+-- SETTINGS TAB (includes credits)
 --------------------------------------------------------------------------------
 
 local SettingsPanel = Instance.new("Frame")
-SettingsPanel.Name = "SettingsPanel"
 SettingsPanel.Size = UDim2.new(1, 0, 1, 0)
 SettingsPanel.BackgroundTransparency = 1
 SettingsPanel.Visible = false
 SettingsPanel.Parent = ContentArea
 TabPanels["Settings"] = SettingsPanel
 
-local settingsHeader = Instance.new("TextLabel")
-settingsHeader.Size = UDim2.new(1, -16, 0, 28)
-settingsHeader.Position = UDim2.new(0, 10, 0, 8)
-settingsHeader.BackgroundTransparency = 1
-settingsHeader.Text = "Settings"
-settingsHeader.TextColor3 = Theme.Text
-settingsHeader.Font = Theme.FontBold
-settingsHeader.TextSize = FONT_SIZE_HEADER
-settingsHeader.TextXAlignment = Enum.TextXAlignment.Left
-settingsHeader.Parent = SettingsPanel
+local stHeader = Instance.new("TextLabel")
+stHeader.Size = UDim2.new(1, -16, 0, 26)
+stHeader.Position = UDim2.new(0, 10, 0, 8)
+stHeader.BackgroundTransparency = 1
+stHeader.Text = "settings"
+stHeader.TextColor3 = Theme.Text
+stHeader.Font = Theme.FontBold
+stHeader.TextSize = FONT_SIZE_HEADER
+stHeader.TextXAlignment = Enum.TextXAlignment.Left
+stHeader.Parent = SettingsPanel
 
-local settingsList = Instance.new("Frame")
-settingsList.Size = UDim2.new(1, -16, 1, -44)
-settingsList.Position = UDim2.new(0, 8, 0, 40)
-settingsList.BackgroundTransparency = 1
-settingsList.Parent = SettingsPanel
+local stScroll = Instance.new("ScrollingFrame")
+stScroll.Size = UDim2.new(1, -16, 1, -42)
+stScroll.Position = UDim2.new(0, 8, 0, 38)
+stScroll.BackgroundTransparency = 1
+stScroll.BorderSizePixel = 0
+stScroll.ScrollBarThickness = 2
+stScroll.ScrollBarImageColor3 = Theme.Accent
+stScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+stScroll.Parent = SettingsPanel
 
-local settingsLayout = Instance.new("UIListLayout")
-settingsLayout.SortOrder = Enum.SortOrder.LayoutOrder
-settingsLayout.Padding = UDim.new(0, 6)
-settingsLayout.Parent = settingsList
+local stLayout = Instance.new("UIListLayout")
+stLayout.SortOrder = Enum.SortOrder.LayoutOrder
+stLayout.Padding = UDim.new(0, 6)
+stLayout.Parent = stScroll
 
--- Toggle builder
+-- toggle builder
 local function createToggle(parent, text, default, order, callback)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 30)
@@ -1657,295 +1565,442 @@ local function createToggle(parent, text, default, order, callback)
     addCorner(row, Theme.CornerRadius)
     row.Parent = parent
 
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(0.7, 0, 1, 0)
-    label.Position = UDim2.new(0, 10, 0, 0)
-    label.BackgroundTransparency = 1
-    label.Text = text
-    label.TextColor3 = Theme.Text
-    label.Font = Theme.Font
-    label.TextSize = FONT_SIZE_NORMAL
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = row
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(0.7, 0, 1, 0)
+    lbl.Position = UDim2.new(0, 10, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Theme.Text
+    lbl.Font = Theme.Font
+    lbl.TextSize = FONT_SIZE_NORMAL
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = row
 
-    local toggleBg = Instance.new("Frame")
-    toggleBg.Size = UDim2.new(0, 36, 0, 18)
-    toggleBg.Position = UDim2.new(1, -48, 0.5, -9)
-    toggleBg.BackgroundColor3 = default and Theme.Accent or Theme.Border
-    toggleBg.BorderSizePixel = 0
-    addCorner(toggleBg, UDim.new(1, 0))
-    toggleBg.Parent = row
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(0, 36, 0, 18)
+    bg.Position = UDim2.new(1, -48, 0.5, -9)
+    bg.BackgroundColor3 = default and Theme.Accent or Theme.Border
+    bg.BorderSizePixel = 0
+    addCorner(bg, UDim.new(1, 0))
+    bg.Parent = row
 
-    local toggleKnob = Instance.new("Frame")
-    toggleKnob.Size = UDim2.new(0, 14, 0, 14)
-    toggleKnob.Position = UDim2.new(0, default and 20 or 2, 0.5, -7)
-    toggleKnob.BackgroundColor3 = Theme.Text
-    toggleKnob.BorderSizePixel = 0
-    addCorner(toggleKnob, UDim.new(1, 0))
-    toggleKnob.Parent = toggleBg
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.new(0, 14, 0, 14)
+    knob.Position = UDim2.new(0, default and 20 or 2, 0.5, -7)
+    knob.BackgroundColor3 = Theme.Text
+    knob.BorderSizePixel = 0
+    addCorner(knob, UDim.new(1, 0))
+    knob.Parent = bg
 
     local state = default
-    local toggleBtn = Instance.new("TextButton")
-    toggleBtn.Size = UDim2.new(1, 0, 1, 0)
-    toggleBtn.BackgroundTransparency = 1
-    toggleBtn.Text = ""
-    toggleBtn.Parent = row
-
-    toggleBtn.MouseButton1Click:Connect(function()
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ""
+    btn.Parent = row
+    btn.MouseButton1Click:Connect(function()
         state = not state
-        tween(toggleBg, {BackgroundColor3 = state and Theme.Accent or Theme.Border}, 0.2)
-        tween(toggleKnob, {Position = UDim2.new(0, state and 20 or 2, 0.5, -7)}, 0.2)
+        tween(bg, {BackgroundColor3 = state and Theme.Accent or Theme.Border}, 0.2)
+        tween(knob, {Position = UDim2.new(0, state and 20 or 2, 0.5, -7)}, 0.2)
         if callback then callback(state) end
     end)
-
     return row
 end
 
-createToggle(settingsList, "Auto update scripts", Settings.AutoUpdate, 1, function(val)
-    Settings.AutoUpdate = val
+createToggle(stScroll, "auto update scripts", Settings.AutoUpdate, 1, function(v)
+    Settings.AutoUpdate = v
     CacheManager.saveSettings()
 end)
 
-createToggle(settingsList, "Cache scripts locally", Settings.CacheLocally, 2, function(val)
-    Settings.CacheLocally = val
+createToggle(stScroll, "cache scripts locally", Settings.CacheLocally, 2, function(v)
+    Settings.CacheLocally = v
     CacheManager.saveSettings()
 end)
 
--- Accent dropdown
-local accentRow = Instance.new("Frame")
-accentRow.Size = UDim2.new(1, 0, 0, 30)
-accentRow.BackgroundColor3 = Theme.Surface
-accentRow.BackgroundTransparency = 0.3
-accentRow.BorderSizePixel = 0
-accentRow.LayoutOrder = 3
-addCorner(accentRow, Theme.CornerRadius)
-accentRow.Parent = settingsList
+-- clear cache
+local ccRow = Instance.new("Frame")
+ccRow.Size = UDim2.new(1, 0, 0, 34)
+ccRow.BackgroundTransparency = 1
+ccRow.LayoutOrder = 3
+ccRow.Parent = stScroll
 
-local accentLabel = Instance.new("TextLabel")
-accentLabel.Size = UDim2.new(0.5, 0, 1, 0)
-accentLabel.Position = UDim2.new(0, 10, 0, 0)
-accentLabel.BackgroundTransparency = 1
-accentLabel.Text = "Theme accent"
-accentLabel.TextColor3 = Theme.Text
-accentLabel.Font = Theme.Font
-accentLabel.TextSize = FONT_SIZE_NORMAL
-accentLabel.TextXAlignment = Enum.TextXAlignment.Left
-accentLabel.Parent = accentRow
+local ccBtn = Instance.new("TextButton")
+ccBtn.Size = UDim2.new(0, 110, 0, 26)
+ccBtn.Position = UDim2.new(0, 0, 0, 4)
+ccBtn.BackgroundColor3 = Theme.Error
+ccBtn.BackgroundTransparency = 0.6
+ccBtn.BorderSizePixel = 0
+ccBtn.Text = "clear cache"
+ccBtn.TextColor3 = Theme.Text
+ccBtn.Font = Theme.Font
+ccBtn.TextSize = FONT_SIZE_NORMAL
+ccBtn.AutoButtonColor = false
+addCorner(ccBtn, Theme.CornerRadius)
+ccBtn.Parent = ccRow
 
-local accentBtnX = 0
-for accentName, accentColor in pairs(AccentPresets) do
-    local abtn = Instance.new("TextButton")
-    abtn.Size = UDim2.new(0, 56, 0, 20)
-    abtn.Position = UDim2.new(1, -180 + accentBtnX, 0.5, -10)
-    abtn.BackgroundColor3 = accentColor
-    abtn.BackgroundTransparency = 0.3
-    abtn.BorderSizePixel = 0
-    abtn.Text = accentName
-    abtn.TextColor3 = Theme.Text
-    abtn.Font = Theme.Font
-    abtn.TextSize = FONT_SIZE_SMALL - 1
-    abtn.AutoButtonColor = false
-    addCorner(abtn, UDim.new(0, 3))
-    if Settings.AccentName == accentName then
-        addStroke(abtn, Theme.Text, 1)
-    end
-    abtn.Parent = accentRow
-
-    abtn.MouseButton1Click:Connect(function()
-        Settings.AccentName = accentName
-        Theme.Accent = accentColor
-        Theme.AccentHover = Color3.fromRGB(
-            math.min(255, accentColor.R * 255 + 20),
-            math.min(255, accentColor.G * 255 + 20),
-            math.min(255, accentColor.B * 255 + 20)
-        )
-        Theme.AccentDim = Color3.fromRGB(
-            accentColor.R * 255 * 0.6,
-            accentColor.G * 255 * 0.6,
-            accentColor.B * 255 * 0.6
-        )
-        CacheManager.saveSettings()
-        showToast("Accent set to " .. accentName .. ". Reload to apply fully.", "success", 3)
-    end)
-
-    accentBtnX = accentBtnX + 60
-end
-
--- Clear cache button
-local clearCacheRow = Instance.new("Frame")
-clearCacheRow.Size = UDim2.new(1, 0, 0, 36)
-clearCacheRow.BackgroundTransparency = 1
-clearCacheRow.LayoutOrder = 5
-clearCacheRow.Parent = settingsList
-
-local clearCacheBtn = Instance.new("TextButton")
-clearCacheBtn.Size = UDim2.new(0, 120, 0, 28)
-clearCacheBtn.Position = UDim2.new(0, 0, 0, 4)
-clearCacheBtn.BackgroundColor3 = Theme.Error
-clearCacheBtn.BackgroundTransparency = 0.6
-clearCacheBtn.BorderSizePixel = 0
-clearCacheBtn.Text = "Clear Cache"
-clearCacheBtn.TextColor3 = Theme.Text
-clearCacheBtn.Font = Theme.Font
-clearCacheBtn.TextSize = FONT_SIZE_NORMAL
-clearCacheBtn.AutoButtonColor = false
-addCorner(clearCacheBtn, Theme.CornerRadius)
-clearCacheBtn.Parent = clearCacheRow
-
-clearCacheBtn.MouseEnter:Connect(function()
-    tween(clearCacheBtn, {BackgroundTransparency = 0.3}, 0.12)
-end)
-clearCacheBtn.MouseLeave:Connect(function()
-    tween(clearCacheBtn, {BackgroundTransparency = 0.6}, 0.12)
-end)
-clearCacheBtn.MouseButton1Click:Connect(function()
+ccBtn.MouseEnter:Connect(function() tween(ccBtn, {BackgroundTransparency = 0.3}, 0.12) end)
+ccBtn.MouseLeave:Connect(function() tween(ccBtn, {BackgroundTransparency = 0.6}, 0.12) end)
+ccBtn.MouseButton1Click:Connect(function()
     CacheManager.clearAll()
-    showToast("Cache cleared.", "success", 2)
+    showToast("cache cleared", "success", 2)
 end)
 
---------------------------------------------------------------------------------
--- SECTION 16: CREDITS TAB
---------------------------------------------------------------------------------
+-- divider
+local divider = Instance.new("Frame")
+divider.Size = UDim2.new(1, 0, 0, 1)
+divider.BackgroundColor3 = Theme.Border
+divider.BorderSizePixel = 0
+divider.LayoutOrder = 10
+divider.Parent = stScroll
 
-local CreditsPanel = Instance.new("Frame")
-CreditsPanel.Name = "CreditsPanel"
-CreditsPanel.Size = UDim2.new(1, 0, 1, 0)
-CreditsPanel.BackgroundTransparency = 1
-CreditsPanel.Visible = false
-CreditsPanel.Parent = ContentArea
-TabPanels["Credits"] = CreditsPanel
-
-local creditsHeader = Instance.new("TextLabel")
-creditsHeader.Size = UDim2.new(1, -16, 0, 28)
-creditsHeader.Position = UDim2.new(0, 10, 0, 8)
-creditsHeader.BackgroundTransparency = 1
-creditsHeader.Text = "Credits"
-creditsHeader.TextColor3 = Theme.Text
-creditsHeader.Font = Theme.FontBold
-creditsHeader.TextSize = FONT_SIZE_HEADER
-creditsHeader.TextXAlignment = Enum.TextXAlignment.Left
-creditsHeader.Parent = CreditsPanel
-
-local creditsContent = Instance.new("Frame")
-creditsContent.Size = UDim2.new(1, -16, 1, -44)
-creditsContent.Position = UDim2.new(0, 8, 0, 40)
-creditsContent.BackgroundColor3 = Theme.Surface
-creditsContent.BackgroundTransparency = 0.5
-creditsContent.BorderSizePixel = 0
-addCorner(creditsContent, Theme.CornerRadius)
-addStroke(creditsContent, Theme.Border, 1)
-creditsContent.Parent = CreditsPanel
-
-local creditsPad = addPadding(creditsContent, 12, 12, 14, 14)
-
-local creditsLayout = Instance.new("UIListLayout")
-creditsLayout.SortOrder = Enum.SortOrder.LayoutOrder
-creditsLayout.Padding = UDim.new(0, 8)
-creditsLayout.Parent = creditsContent
+-- credits section
+local credLabel = Instance.new("TextLabel")
+credLabel.Size = UDim2.new(1, 0, 0, 22)
+credLabel.BackgroundTransparency = 1
+credLabel.Text = "credits"
+credLabel.TextColor3 = Theme.TextMuted
+credLabel.Font = Theme.FontBold
+credLabel.TextSize = FONT_SIZE_NORMAL
+credLabel.TextXAlignment = Enum.TextXAlignment.Left
+credLabel.LayoutOrder = 11
+credLabel.Parent = stScroll
 
 local function addCreditLine(text, color, size, order)
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 0, size + 6)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.TextColor3 = color or Theme.Text
-    lbl.Font = Theme.Font
-    lbl.TextSize = size or FONT_SIZE_NORMAL
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.TextWrapped = true
-    lbl.LayoutOrder = order or 0
-    lbl.Parent = creditsContent
-    return lbl
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 0, size + 4)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextColor3 = color or Theme.Text
+    l.Font = Theme.Font
+    l.TextSize = size or FONT_SIZE_NORMAL
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.TextWrapped = true
+    l.LayoutOrder = order or 0
+    l.Parent = stScroll
+    return l
 end
 
-addCreditLine("Bastion Script Loader", Theme.Text, FONT_SIZE_TITLE, 1)
-addCreditLine("Version " .. LOADER_VERSION, Theme.Accent, FONT_SIZE_SMALL, 2)
-addCreditLine("", Theme.Transparent, 4, 3) -- spacer
-addCreditLine("UI & Loader", Theme.TextMuted, FONT_SIZE_SMALL, 4)
-addCreditLine("Built with Bastion Loader Framework", Theme.Text, FONT_SIZE_NORMAL, 5)
-addCreditLine("", Theme.Transparent, 4, 6) -- spacer
-addCreditLine("Repository", Theme.TextMuted, FONT_SIZE_SMALL, 7)
-addCreditLine(REPO_OWNER .. "/" .. REPO_NAME, Theme.Accent, FONT_SIZE_NORMAL, 8)
-addCreditLine("", Theme.Transparent, 4, 9)
-addCreditLine("Environment", Theme.TextMuted, FONT_SIZE_SMALL, 10)
+addCreditLine("starscripts v" .. LOADER_VERSION, Theme.Text, FONT_SIZE_TITLE, 12)
+addCreditLine("developed by @xm5l", Theme.Accent, FONT_SIZE_NORMAL, 13)
+addCreditLine(REPO_OWNER .. "/" .. REPO_NAME, Theme.TextDim, FONT_SIZE_SMALL, 14)
 addCreditLine(
-    (httpRequest and "HTTP: Executor API" or "HTTP: game:HttpGet (limited)") ..
-    "\n" .. (FS.supported() and "FileSystem: Available" or "FileSystem: Not available"),
-    Theme.Text, FONT_SIZE_SMALL, 11
+    (httpRequest and "http: executor api" or "http: game:HttpGet") ..
+    " | " .. (FS.supported() and "fs: available" or "fs: unavailable"),
+    Theme.TextDim, FONT_SIZE_SMALL - 1, 15
 )
 
 --------------------------------------------------------------------------------
--- SECTION 17: INITIALIZATION
+-- THEME TAB (full live recolor)
 --------------------------------------------------------------------------------
 
-local function initialize()
-    -- Load saved settings
-    CacheManager.loadSettings()
-    CacheManager.init()
+local ThemePanel = Instance.new("Frame")
+ThemePanel.Size = UDim2.new(1, 0, 1, 0)
+ThemePanel.BackgroundTransparency = 1
+ThemePanel.Visible = false
+ThemePanel.Parent = ContentArea
+TabPanels["Theme"] = ThemePanel
 
-    -- Fetch scripts
-    task.spawn(function()
-        ScriptList = RepoFetcher.loadAllScripts()
+local thHeader = Instance.new("TextLabel")
+thHeader.Size = UDim2.new(1, -16, 0, 26)
+thHeader.Position = UDim2.new(0, 10, 0, 8)
+thHeader.BackgroundTransparency = 1
+thHeader.Text = "set theme"
+thHeader.TextColor3 = Theme.Text
+thHeader.Font = Theme.FontBold
+thHeader.TextSize = FONT_SIZE_HEADER
+thHeader.TextXAlignment = Enum.TextXAlignment.Left
+thHeader.Parent = ThemePanel
 
-        -- Update status
-        updateStatus(RepoOnline)
+local thList = Instance.new("Frame")
+thList.Size = UDim2.new(1, -16, 1, -42)
+thList.Position = UDim2.new(0, 8, 0, 38)
+thList.BackgroundTransparency = 1
+thList.Parent = ThemePanel
 
-        -- Update changelog
-        updatesText.Text = ChangelogText
+local thLayout = Instance.new("UIListLayout")
+thLayout.SortOrder = Enum.SortOrder.LayoutOrder
+thLayout.Padding = UDim.new(0, 6)
+thLayout.Parent = thList
 
-        -- Clear loading
-        LoadingLabel.Visible = false
+-- collect all UI elements that need recoloring
+local function recolorUI()
+    -- main frame
+    MainFrame.BackgroundColor3 = Theme.Background
+    local mainStroke = MainFrame:FindFirstChildWhichIsA("UIStroke")
+    if mainStroke then mainStroke.Color = Theme.Border end
 
-        if #ScriptList == 0 then
-            LoadingLabel.Visible = true
-            if RepoOnline then
-                LoadingLabel.Text = "No scripts found in repository."
-            else
-                LoadingLabel.Text = "Could not connect to repository.\nCheck REPO_OWNER and REPO_NAME at the top of the script."
+    -- topbar
+    TopBar.BackgroundColor3 = Theme.Surface
+    topLine.BackgroundColor3 = Theme.Border
+    TitleLabel.TextColor3 = Theme.Text
+    VersionBadge.BackgroundColor3 = Theme.AccentDim
+    VersionBadge.TextColor3 = Theme.Accent
+    CloseBtn.TextColor3 = Theme.TextMuted
+    MinBtn.TextColor3 = Theme.TextMuted
+
+    -- sidebar
+    Sidebar.BackgroundColor3 = Theme.Surface
+    sidebarLine.BackgroundColor3 = Theme.Border
+    for name, btn in pairs(TabButtons) do
+        local active = name == ActiveTab
+        btn.BackgroundColor3 = active and Theme.AccentDim or Color3.fromRGB(0, 0, 0)
+        local l = btn:FindFirstChild("Label")
+        if l then l.TextColor3 = active and Theme.Text or Theme.TextMuted end
+        local ind = btn:FindFirstChild("Indicator")
+        if ind then ind.BackgroundColor3 = Theme.Accent end
+        for _, ic in ipairs(btn:GetChildren()) do
+            if ic:IsA("TextLabel") and ic.Name ~= "Label" and ic.Name ~= "Indicator" then
+                ic.TextColor3 = Theme.Accent
             end
-            return
+        end
+    end
+
+    -- content
+    ContentArea.BackgroundColor3 = Theme.Background
+
+    -- search
+    SearchContainer.BackgroundColor3 = Theme.Surface
+    local ss = SearchContainer:FindFirstChildWhichIsA("UIStroke")
+    if ss then ss.Color = Theme.Border end
+    SearchIcon.TextColor3 = Theme.TextDim
+    SearchBox.TextColor3 = Theme.Text
+    SearchBox.PlaceholderColor3 = Theme.TextDim
+
+    -- script list scrollbar
+    ScriptListFrame.ScrollBarImageColor3 = Theme.Accent
+
+    -- empty label
+    EmptyLabel.TextColor3 = Theme.TextDim
+
+    -- cards
+    for _, cd in ipairs(CardInstances) do
+        local c = cd.card
+        if c ~= SelectedCard then
+            c.BackgroundColor3 = Theme.Surface
+        else
+            c.BackgroundColor3 = Theme.SurfaceActive
+        end
+        local cs = c:FindFirstChildWhichIsA("UIStroke")
+        if cs then cs.Color = (c == SelectedCard) and Theme.Accent or Theme.Border end
+        local ab = c:FindFirstChild("AccentBar")
+        if ab then ab.BackgroundColor3 = Theme.Accent end
+        for _, ch in ipairs(c:GetChildren()) do
+            if ch:IsA("TextLabel") then
+                -- recolor based on context
+                if ch.TextSize >= FONT_SIZE_TITLE then
+                    ch.TextColor3 = Theme.Text
+                elseif ch.TextSize <= FONT_SIZE_SMALL - 2 then
+                    -- tags or meta
+                    if ch.BackgroundTransparency < 1 then
+                        ch.BackgroundColor3 = Theme.AccentDim
+                        ch.TextColor3 = Theme.Accent
+                    else
+                        ch.TextColor3 = Theme.TextDim
+                    end
+                else
+                    ch.TextColor3 = Theme.TextMuted
+                end
+            elseif ch:IsA("TextButton") then
+                if ch.Name == "LoadBtn" then
+                    ch.BackgroundColor3 = Theme.Accent
+                    ch.TextColor3 = Theme.Text
+                else
+                    ch.BackgroundColor3 = Theme.Surface
+                    ch.TextColor3 = Theme.TextMuted
+                    local bs = ch:FindFirstChildWhichIsA("UIStroke")
+                    if bs then bs.Color = Theme.Border end
+                end
+            end
+        end
+    end
+
+    -- category buttons
+    for cn, cb in pairs(CategoryButtons) do
+        local a = cn == ActiveCategory
+        cb.BackgroundColor3 = a and Theme.Accent or Theme.Surface
+        cb.TextColor3 = a and Theme.Text or Theme.TextMuted
+    end
+
+    -- changelog
+    clHeader.TextColor3 = Theme.Text
+    clScroll.BackgroundColor3 = Theme.Surface
+    local cls = clScroll:FindFirstChildWhichIsA("UIStroke")
+    if cls then cls.Color = Theme.Border end
+    clScroll.ScrollBarImageColor3 = Theme.Accent
+    clText.TextColor3 = Theme.TextMuted
+
+    -- settings
+    stHeader.TextColor3 = Theme.Text
+
+    -- theme header
+    thHeader.TextColor3 = Theme.Text
+
+    -- mobile toggle
+    MobileToggle.BackgroundColor3 = Theme.Accent
+    MobileToggle.TextColor3 = Theme.Text
+    local mts = MobileToggle:FindFirstChildWhichIsA("UIStroke")
+    if mts then mts.Color = Theme.AccentDim end
+
+    -- config overlay
+    ConfigPanel.BackgroundColor3 = Theme.Panel
+    local cps = ConfigPanel:FindFirstChildWhichIsA("UIStroke")
+    if cps then cps.Color = Theme.Accent end
+    cfgTitle.TextColor3 = Theme.Text
+    cfgClose.TextColor3 = Theme.TextMuted
+    cfgScroll.ScrollBarImageColor3 = Theme.Accent
+end
+
+-- build theme cards
+local thOrder = 0
+local themeCardRefs = {}
+
+for themeName, preset in pairs(ThemePresets) do
+    thOrder = thOrder + 1
+
+    local tCard = Instance.new("TextButton")
+    tCard.Size = UDim2.new(1, 0, 0, 56)
+    tCard.BackgroundColor3 = preset.Surface
+    tCard.BorderSizePixel = 0
+    tCard.Text = ""
+    tCard.AutoButtonColor = false
+    tCard.LayoutOrder = thOrder
+    addCorner(tCard, Theme.CornerRadius)
+
+    local tCardStroke = addStroke(tCard, themeName == CurrentThemeName and preset.Accent or preset.Border, themeName == CurrentThemeName and 2 or 1)
+    tCard.Parent = thList
+
+    -- color preview dots
+    local previewColors = {preset.Background, preset.Surface, preset.Accent, preset.AccentDim, preset.Success, preset.Error}
+    for di, dc in ipairs(previewColors) do
+        local dot = Instance.new("Frame")
+        dot.Size = UDim2.new(0, 12, 0, 12)
+        dot.Position = UDim2.new(0, 10 + (di - 1) * 18, 0, 32)
+        dot.BackgroundColor3 = dc
+        dot.BorderSizePixel = 0
+        addCorner(dot, UDim.new(1, 0))
+        dot.Parent = tCard
+    end
+
+    local tName = Instance.new("TextLabel")
+    tName.Size = UDim2.new(1, -20, 0, 20)
+    tName.Position = UDim2.new(0, 10, 0, 6)
+    tName.BackgroundTransparency = 1
+    tName.Text = themeName
+    tName.TextColor3 = preset.Text
+    tName.Font = Enum.Font.Code
+    tName.TextSize = FONT_SIZE_TITLE
+    tName.TextXAlignment = Enum.TextXAlignment.Left
+    tName.Parent = tCard
+
+    local tActive = Instance.new("TextLabel")
+    tActive.Name = "ActiveLabel"
+    tActive.Size = UDim2.new(0, 50, 0, 14)
+    tActive.Position = UDim2.new(1, -60, 0, 8)
+    tActive.BackgroundColor3 = preset.Accent
+    tActive.BackgroundTransparency = themeName == CurrentThemeName and 0.3 or 1
+    tActive.BorderSizePixel = 0
+    tActive.Text = "active"
+    tActive.TextColor3 = preset.Text
+    tActive.TextTransparency = themeName == CurrentThemeName and 0 or 1
+    tActive.Font = Enum.Font.Code
+    tActive.TextSize = FONT_SIZE_SMALL - 2
+    addCorner(tActive, UDim.new(0, 3))
+    tActive.Parent = tCard
+
+    themeCardRefs[themeName] = {card = tCard, stroke = tCardStroke, activeLabel = tActive, preset = preset}
+
+    tCard.MouseEnter:Connect(function()
+        tween(tCard, {BackgroundColor3 = preset.SurfaceHover}, 0.12)
+    end)
+    tCard.MouseLeave:Connect(function()
+        tween(tCard, {BackgroundColor3 = preset.Surface}, 0.12)
+    end)
+
+    tCard.MouseButton1Click:Connect(function()
+        -- apply theme
+        applyTheme(themeName)
+        Settings.ThemeName = themeName
+        CacheManager.saveSettings()
+
+        -- update all theme card visuals
+        for tn, ref in pairs(themeCardRefs) do
+            local isActive = tn == themeName
+            ref.stroke.Color = isActive and ref.preset.Accent or ref.preset.Border
+            ref.stroke.Thickness = isActive and 2 or 1
+            ref.activeLabel.BackgroundTransparency = isActive and 0.3 or 1
+            ref.activeLabel.TextTransparency = isActive and 0 or 1
         end
 
-        -- Build categories
-        local categories = {}
-        for _, s in ipairs(ScriptList) do
-            table.insert(categories, s.category)
-        end
-        buildCategoryButtons(categories)
-
-        -- Build cards
-        for i, scriptData in ipairs(ScriptList) do
-            local card = createScriptCard(scriptData, i)
-            card.Parent = ScriptListFrame
-            table.insert(CardInstances, {
-                card = card,
-                scriptData = scriptData,
-            })
-        end
-
-        showToast(#ScriptList .. " scripts loaded", "success", 3)
+        -- recolor the entire UI live
+        recolorUI()
+        showToast("theme: " .. themeName, "success", 2)
     end)
 end
 
--- Run
+--------------------------------------------------------------------------------
+-- INITIALIZATION
+--------------------------------------------------------------------------------
+
+local function initialize()
+    CacheManager.loadSettings()
+    CacheManager.init()
+
+    setLoadProgress(0.15, "connecting to repo...")
+
+    task.spawn(function()
+        setLoadProgress(0.3, "fetching scripts...")
+        ScriptList = RepoFetcher.loadAllScripts()
+
+        setLoadProgress(0.7, "building ui...")
+        task.wait(0.2)
+
+        updateStatus(RepoOnline)
+        clText.Text = ChangelogText
+
+        EmptyLabel.Visible = false
+
+        if #ScriptList == 0 then
+            EmptyLabel.Visible = true
+            EmptyLabel.Text = RepoOnline and "no scripts in repo." or "could not connect to repo."
+        else
+            local cats = {}
+            for _, s in ipairs(ScriptList) do table.insert(cats, s.category) end
+            buildCategoryButtons(cats)
+            for i, sd in ipairs(ScriptList) do
+                local card = createScriptCard(sd, i)
+                card.Parent = ScriptListFrame
+                table.insert(CardInstances, {card = card, scriptData = sd})
+            end
+        end
+
+        setLoadProgress(1.0, "ready")
+        task.wait(0.5)
+
+        -- show main, dismiss loader
+        MainFrame.Visible = true
+        MainFrame.BackgroundTransparency = 1
+        MainFrame.Size = UDim2.new(0, WINDOW_WIDTH, 0, 0)
+
+        dismissLoadScreen()
+
+        task.wait(0.1)
+        tween(MainFrame, {
+            Size = UDim2.new(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT),
+            BackgroundTransparency = 0,
+        }, 0.35, Enum.EasingStyle.Back)
+
+        if #ScriptList > 0 then
+            showToast(#ScriptList .. " scripts loaded", "success", 3)
+        end
+    end)
+end
+
 initialize()
 
--- Entrance animation
-MainFrame.BackgroundTransparency = 1
-MainFrame.Size = UDim2.new(0, WINDOW_WIDTH, 0, 0)
-task.delay(0.05, function()
-    tween(MainFrame, {
-        Size = UDim2.new(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT),
-        BackgroundTransparency = 0,
-    }, 0.35, Enum.EasingStyle.Back)
-end)
-
 --------------------------------------------------------------------------------
--- SECTION 18: CLEANUP ON LEAVE
+-- CLEANUP
 --------------------------------------------------------------------------------
 
-Players.PlayerRemoving:Connect(function(player)
-    if player == LocalPlayer then
-        CacheManager.saveSettings()
-    end
+Players.PlayerRemoving:Connect(function(p)
+    if p == LocalPlayer then CacheManager.saveSettings() end
 end)

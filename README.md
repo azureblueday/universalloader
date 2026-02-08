@@ -1,127 +1,92 @@
-# Bastion Script Loader
+# starscripts
 
-A modern, dark-themed script loader for Roblox executors. Pulls scripts from a GitHub repository automatically.
+script loader for roblox executors. pulls scripts from github automatically.
 
-## Quick Start
+## quick start
 
-1. **Set your repo** — Open `loader.lua` and edit the top variables:
+edit the config at the top of `loader.lua`:
 
 ```lua
-local REPO_OWNER   = "YourGitHubUsername"
-local REPO_NAME    = "bastion-scripts"
-local REPO_BRANCH  = "main"
+local REPO_OWNER = "azureblueday"
+local REPO_NAME  = "universalloader"
+local REPO_BRANCH = "main"
 ```
 
-2. **Execute** — Paste `loader.lua` into your executor and run it.
+one-liner for your executor:
 
-## Repository Structure
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/azureblueday/universalloader/main/loader.lua"))()
+```
 
-Your GitHub repo should follow this layout:
+## repo structure
 
 ```
 your-repo/
-├── index.json              -- Script manifest (optional but recommended)
-├── CHANGELOG.md            -- Shown in the Updates tab
+├── index.json
+├── CHANGELOG.md
 └── scripts/
-    ├── aimbot/
-    │   ├── script.lua      -- The code that gets executed
-    │   └── config.json     -- Metadata & settings
-    ├── esp-wallhack/
+    ├── script-name/
     │   ├── script.lua
     │   └── config.json
-    └── speed-boost/
+    └── another-script/
         ├── script.lua
         └── config.json
 ```
 
-If `index.json` exists at the repo root, the loader uses it. Otherwise, it auto-discovers script folders via the GitHub API.
-
-## index.json Format
+## index.json
 
 ```json
 [
   {
-    "name": "Aimbot",
-    "folder": "aimbot",
-    "description": "Smooth aimbot with FOV circle",
-    "tags": ["combat", "aim"],
-    "author": "YourName",
-    "version": "2.1",
-    "category": "Combat",
-    "lastUpdate": "2025-12-01",
+    "name": "Script Name",
+    "folder": "script-name",
+    "description": "what it does",
+    "tags": ["tag1", "tag2"],
+    "author": "you",
+    "version": "1.0",
+    "category": "Category",
     "entrypoint": "script.lua"
   }
 ]
 ```
 
-| Field         | Required | Description                              |
-|---------------|----------|------------------------------------------|
-| `name`        | Yes      | Display name in the loader               |
-| `folder`      | Yes      | Folder name under `scripts/`             |
-| `description` | No       | Short description shown on the card      |
-| `tags`        | No       | Array of tags for filtering              |
-| `author`      | No       | Script author                            |
-| `version`     | No       | Version string                           |
-| `category`    | No       | Category for sidebar filtering           |
-| `lastUpdate`  | No       | Date string shown on card                |
-| `entrypoint`  | No       | Filename to execute (default: script.lua)|
-
-## config.json Format
-
-Each script folder can have a `config.json` (or `config.lua`) for metadata:
+## config.json
 
 ```json
 {
-  "name": "Aimbot",
-  "description": "Smooth aimbot with FOV circle",
-  "author": "YourName",
-  "version": "2.1",
-  "category": "Combat",
-  "tags": ["combat", "aim"],
+  "name": "Script Name",
+  "description": "what it does",
+  "author": "you",
+  "version": "1.0",
+  "category": "Category",
+  "tags": ["tag1"],
   "entrypoint": "script.lua",
-  "enabledByDefault": false,
   "settings": {
-    "smoothness": 0.5,
-    "fov": 120,
-    "toggleKey": "CapsLock"
+    "option1": true,
+    "option2": 50
   }
 }
 ```
 
-The `settings` object is displayed when the user clicks "Config" on a script card.
+## tabs
 
-## config.lua Alternative
+- **Scripts** - searchable list with categories, load/copy/config per script
+- **Changelog** - fetched from CHANGELOG.md
+- **Settings** - auto-update toggle, cache toggle, clear cache, credits (@xm5l)
+- **Theme** - 4 presets (Midnight, Abyss, Void, Blood), live switching
 
-If you prefer Lua over JSON:
+## themes
 
-```lua
-return {
-    name = "Aimbot",
-    description = "Smooth aimbot with FOV circle",
-    author = "YourName",
-    version = "2.1",
-    category = "Combat",
-    tags = {"combat", "aim"},
-    entrypoint = "script.lua",
-}
-```
+all themes are ultra-dark. click a theme card to switch instantly, no reload needed.
 
-## Features
+| Theme    | Accent           |
+|----------|------------------|
+| Midnight | muted blue       |
+| Abyss    | deep blue        |
+| Void     | purple           |
+| Blood    | red              |
 
-- **Live search** — Filters by name, description, and tags with debounced input
-- **Category tabs** — Auto-generated from script categories
-- **Script cards** — Load, Copy URL, View Config per script
-- **Toast notifications** — Success, error, and warning feedback
-- **Settings** — Auto-update toggle, cache toggle, accent color picker, clear cache
-- **Changelog** — Fetched from CHANGELOG.md in the repo
-- **Executor compatibility** — Detects syn.request, http_request, request, fluxus.request
-- **File caching** — Uses writefile/readfile when available
-- **Mobile support** — Scales UI for small viewports, floating open button
-- **Dark theme** — Monaco editor inspired, sharp panels, muted accent
-
-## Executor Compatibility
-
-The loader detects whichever HTTP function is available:
+## executor support
 
 | Executor     | HTTP Function      |
 |--------------|--------------------|
@@ -131,12 +96,4 @@ The loader detects whichever HTTP function is available:
 | KRNL / Other | `request`          |
 | Fallback     | `game:HttpGet`     |
 
-File system functions (`writefile`, `readfile`, `isfile`, `makefolder`) are used for caching when available.
-
-## Loadstring Usage
-
-To load from a raw URL (one-liner for your executor):
-
-```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/YourUser/YourRepo/main/loader.lua"))()
-```
+developed by @xm5l
